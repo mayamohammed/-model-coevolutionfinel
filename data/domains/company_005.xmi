@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<company:Company
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:company="http://www.example.org/company"
+    xmi:id="_company_5"
+    name="RifGroup_5"
+    location="Rabat"
+    employeeCount="53"
+>
+  <departments xmi:id="_dept_5" name="Marketing" budget="412379.0">
+    <employees xmi:id="_emp_5" name="Nadia" salary="6823.0" age="33" phone="+212645593975"/>
+  </departments>
+</company:Company>

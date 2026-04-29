@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecommerce:Shop
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:ecommerce="http://www.example.org/ecommerce"
+    xmi:id="_shop_3"
+    name="Boutique_Marrakech_3"
+    rating="1.0"
+>
+  <products xmi:id="_prod_3" name="Telephone_3" price="4043.99" weight="8.0" stock="189" category="Electronique"/>
+  <orders xmi:id="_ord_3" orderId="ORD_0003" total="7234.0" status="FERME"/>
+</ecommerce:Shop>

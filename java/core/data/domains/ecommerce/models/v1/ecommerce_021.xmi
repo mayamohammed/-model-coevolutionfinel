@@ -2,7 +2,7 @@
 <ecommerce:Shop
     xmi:version="2.0"
     xmlns:xmi="http://www.omg.org/XMI"
-    xmlns:ecommerce="http://www.coevolution.com/ecommerce/v1"
+    xmlns:ecommerce="http://www.example.org/ecommerce"
     name="Boutique_Oujda_21"
 >
   <products name="Souris_21" price="629.99" weight="14.0" stock="179"/>

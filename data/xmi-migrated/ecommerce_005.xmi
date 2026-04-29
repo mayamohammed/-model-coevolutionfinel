@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecommerce:Shop
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:ecommerce="http://www.example.org/ecommerce"
+    xmi:id="_shop_5"
+    rating="5.0"
+>
+  <products xmi:id="_prod_5" price="744.99" weight="16.0" stock="113" category="Electronique"/>
+  <orders xmi:id="_ord_5" orderId="ORD_0005" total="1705.0" status="EN_ATTENTE"/>
+</ecommerce:Shop>

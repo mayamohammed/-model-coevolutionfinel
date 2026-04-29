@@ -26,11 +26,6 @@
     <eStructuralFeatures xsi:type="ecore:EAttribute"
         name="program"
         eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
-      <eStructuralFeatures xsi:type="ecore:EReference"
-        name="enrollments"
-        eType="#//Enrollment"
-        upperBound="-1"
-        containment="true"/>
   </eClassifiers>
 
   <eClassifiers xsi:type="ecore:EClass" name="Professor">
@@ -70,11 +65,6 @@
         eType="#//Professor"
         upperBound="-1"
         containment="false"/>
-      <eStructuralFeatures xsi:type="ecore:EReference"
-        name="head"
-        eType="#//Professor"
-        upperBound="1"
-        containment="false"/>
   </eClassifiers>
 
   <eClassifiers xsi:type="ecore:EClass" name="University">
@@ -97,42 +87,5 @@
   </eClassifiers>
 
 
-  <eClassifiers xsi:type="ecore:EClass" name="Enrollment">
-    <eStructuralFeatures xsi:type="ecore:EAttribute"
-        name="grade"
-        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute"
-        name="semester"
-        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
-    <eStructuralFeatures xsi:type="ecore:EReference"
-        name="course"
-        eType="#//Course"
-        upperBound="1"
-        containment="false"/>
-  </eClassifiers>
-
-  <eClassifiers xsi:type="ecore:EClass" name="Campus">
-    <eStructuralFeatures xsi:type="ecore:EAttribute"
-        name="campusName"
-        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute"
-        name="capacity"
-        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
-    <eStructuralFeatures xsi:type="ecore:EReference"
-        name="buildings"
-        eType="#//Building"
-        upperBound="-1"
-        containment="true"/>
-  </eClassifiers>
-
-  <eClassifiers xsi:type="ecore:EClass" name="Building">
-    <eStructuralFeatures xsi:type="ecore:EAttribute"
-        name="buildingName"
-        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute"
-        name="floors"
-        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
-  </eClassifiers>
-
-  <!-- ATL Migration Applied | label=MIXED | ATL=mixed_changes_migration.atl | actions=31 -->
+  <!-- ATL Migration Applied | label= | ATL=university_complex_20260429.atl | actions=24 -->
 </ecore:EPackage>

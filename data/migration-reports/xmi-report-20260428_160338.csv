@@ -1,0 +1,13 @@
+fichier,migre,valide,erreurs,warnings
+department_instance1.xmi,true,true,0,25
+department_instance1_v1.xmi,true,true,0,27
+person_instance1.xmi,true,true,0,30
+person_instance1_v1.xmi,true,true,0,30
+university_instance1.xmi,true,true,0,20
+university_instance1_v1.xmi,true,true,0,24
+university_instance2.xmi,true,true,0,20
+university_instance2_v1.xmi,true,true,0,24
+university_instance3.xmi,true,true,0,20
+university_instance3_v1.xmi,true,true,0,24
+
+TOTAL,5,10,0,0

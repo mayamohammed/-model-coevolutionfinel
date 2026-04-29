@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<univ:University
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:univ="http://example.org/university/v2">
+
+  <departments>
+    <courses title="Droit Civil" credits="4"/>
+    <courses title="Droit International" credits="3"/>
+    <professors/>
+  </departments>
+
+  <departments>
+    <courses title="Microéconomie" credits="4"/>
+    <courses title="Macroéconomie" credits="4"/>
+    <courses title="Finance" credits="3"/>
+    <professors/>
+    <professors/>
+  </departments>
+
+  <students studentId="S020" gpa="3.3"/>
+  <students studentId="S021" gpa="3.7"/>
+  <students studentId="S022" gpa="2.9"/>
+
+</univ:University>

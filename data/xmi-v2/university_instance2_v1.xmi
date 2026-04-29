@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<univ:University
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:univ="http://example.org/university/v2">
+
+  <departments>
+    <courses title="Mécanique Quantique" credits="5"/>
+    <courses title="Thermodynamique" credits="4"/>
+    <professors/>
+    <professors/>
+  </departments>
+
+  <departments>
+    <courses title="Chimie Organique" credits="4"/>
+    <professors/>
+  </departments>
+
+  <departments>
+    <courses title="Intelligence Artificielle" credits="5"/>
+    <courses title="Réseaux" credits="3"/>
+    <professors/>
+  </departments>
+
+  <students studentId="S010" gpa="3.9"/>
+  <students studentId="S011" gpa="2.8"/>
+  <students studentId="S012" gpa="3.6"/>
+  <students studentId="S013" gpa="3.1"/>
+
+</univ:University>

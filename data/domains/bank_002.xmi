@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bank:Bank
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:bank="http://www.example.org/bank"
+    xmi:id="_bank_2"
+    name="BanqueMaroc_2"
+    city="Kenitra"
+>
+  <accounts xmi:id="_acc_2" owner="Youssef_2" balance="61895.0" rate="2.0" status="FERME" accountNr="MA0800636852"/>
+  <transactions xmi:id="_tx_2" txId="TX_000002" amount="1376.0" type="CREDIT"/>
+</bank:Bank>

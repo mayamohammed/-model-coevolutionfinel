@@ -2,7 +2,7 @@
 <ecommerce:Shop
     xmi:version="2.0"
     xmlns:xmi="http://www.omg.org/XMI"
-    xmlns:ecommerce="http://www.coevolution.com/ecommerce/v1"
+    xmlns:ecommerce="http://www.example.org/ecommerce"
     name="Boutique_BeniMellal_16"
 >
   <products name="Disque_Dur_16" price="5039.99" weight="13.0" stock="156"/>

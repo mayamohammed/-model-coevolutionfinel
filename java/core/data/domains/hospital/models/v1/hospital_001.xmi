@@ -2,7 +2,7 @@
 <hospital:Hospital
     xmi:version="2.0"
     xmlns:xmi="http://www.omg.org/XMI"
-    xmlns:hospital="http://www.coevolution.com/hospital/v1"
+    xmlns:hospital="http://www.example.org/hospital"
     name="HopitalAgadir_1"
 >
   <wards name="Service_1">

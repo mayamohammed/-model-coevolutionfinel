@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hospital:Hospital
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:hospital="http://www.example.org/hospital"
+    xmi:id="_hospital_1"
+    capacity="296"
+>
+  <wards xmi:id="_ward_1" floor="4">
+    <patients xmi:id="_pat_1" diagnosis="Covid" room="123" phone="+212659048229"/>
+    <doctors xmi:id="_doc_1" specialty="Radiologie" yearsExp="29"/>
+  </wards>
+</hospital:Hospital>

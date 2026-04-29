@@ -1,0 +1,259 @@
+package com.coevolution.migrator;
+
+import com.coevolution.migrator.TransformationGenerator.MigrationPlan;
+
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.StringJoiner;
+
+public class XmiTransformationRunner {
+
+    private final String outputDirPath;
+
+    public XmiTransformationRunner(String outputDirPath) {
+        this.outputDirPath = outputDirPath;
+        new File(outputDirPath).mkdirs();
+    }
+
+    public XmiMigrationResult run(MigrationPlan plan, List<File> xmiFiles) throws Exception {
+        XmiMigrationResult result = new XmiMigrationResult();
+        result.outputDir = outputDirPath;
+        result.total     = xmiFiles.size();
+
+        long totalMs = 0;
+
+        for (File xmiFile : xmiFiles) {
+            long start = System.currentTimeMillis();
+            try {
+                String xml = Files.readString(xmiFile.toPath(), StandardCharsets.UTF_8);
+
+                // ✅ ÉTAPE 1 — Mettre à jour le nsURI si V2 nsURI est connu
+                if (plan.getV2NsUri() != null && !plan.getV2NsUri().isBlank()) {
+                    xml = updateNsUri(xml, plan.getV2NsUri());
+                }
+
+                // ✅ ÉTAPE 2 — Appliquer toutes les actions delta
+                for (String action : plan.getActions()) {
+                    xml = applyAction(xml, action);
+                }
+
+                File out = new File(outputDirPath, xmiFile.getName());
+                Files.writeString(out.toPath(), xml, StandardCharsets.UTF_8);
+                result.success++;
+                System.out.println("[XMI] migrated: " + xmiFile.getName());
+
+            } catch (Exception e) {
+                result.failed++;
+                System.err.println("[XMI] failed: " + xmiFile.getName() + " — " + e.getMessage());
+            }
+            totalMs += System.currentTimeMillis() - start;
+        }
+
+        result.avgDurationMs = result.total > 0 ? totalMs / result.total : 0;
+        System.out.println("[XMI] done: " + result.success + "/" + result.total);
+        return result;
+    }
+
+    // ✅ Compatible Java 8+ — sans lambda dans replaceAll
+    private String updateNsUri(String xml, String newNsUri) {
+        Pattern pattern = Pattern.compile(
+            "(xmlns:)([a-zA-Z0-9_]+)(\\s*=\\s*\")([^\"]+)(\")"
+        );
+        Matcher matcher = pattern.matcher(xml);
+        StringBuffer sb = new StringBuffer();
+
+        while (matcher.find()) {
+            String prefix = matcher.group(2); // ex: "univ", "xmi", "xsi"
+            if (!prefix.equals("xmi") && !prefix.equals("xsi") && !prefix.equals("ecore")) {
+                // Remplace le nsURI du namespace principal par celui de V2
+                matcher.appendReplacement(sb, Matcher.quoteReplacement(
+                    matcher.group(1) + prefix +
+                    matcher.group(3) + newNsUri +
+                    matcher.group(5)
+                ));
+            } else {
+                // Garde xmi, xsi, ecore inchangés
+                matcher.appendReplacement(sb, Matcher.quoteReplacement(matcher.group(0)));
+            }
+        }
+        matcher.appendTail(sb);
+        return sb.toString();
+    }
+
+    private String applyAction(String xml, String action) {
+        if (action == null || action.isBlank()) return xml;
+
+        // ── RENAME ATTRIBUTE ─────────────────────────────────────────
+        if (action.startsWith("RENAME ATTRIBUTE")) {
+            Pattern p = Pattern.compile(
+                "RENAME ATTRIBUTE\\s+([\\w:]+)\\s*->\\s*([\\w:]+)",
+                Pattern.CASE_INSENSITIVE);
+            Matcher m = p.matcher(action);
+            if (m.find()) {
+                String oldAttr = lastName(m.group(1));
+                String newAttr = lastName(m.group(2));
+                // Remplace oldAttr="..." par newAttr="..."
+                xml = xml.replaceAll("\\b" + Pattern.quote(oldAttr) + "=", newAttr + "=");
+                System.out.println("[XMI] RENAME attr: " + oldAttr + " → " + newAttr);
+            }
+        }
+
+        // ── RENAME CLASS ──────────────────────────────────────────────
+        else if (action.startsWith("RENAME CLASS")) {
+            Pattern p = Pattern.compile(
+                "RENAME CLASS\\s+(\\w+)\\s*->\\s*(\\w+)",
+                Pattern.CASE_INSENSITIVE);
+            Matcher m = p.matcher(action);
+            if (m.find()) {
+                String oldCls = m.group(1);
+                String newCls = m.group(2);
+                // Remplace les balises ouvrantes et fermantes
+                xml = xml.replaceAll("<" + Pattern.quote(oldCls) + "(\\s|>|/>)",
+                                     "<" + newCls + "$1");
+                xml = xml.replaceAll("</" + Pattern.quote(oldCls) + ">",
+                                     "</" + newCls + ">");
+                // Remplace aussi dans les attributs xsi:type="prefix:OldClass"
+                xml = xml.replaceAll(
+                    "(xsi:type\\s*=\\s*\"[^\"]*:)" + Pattern.quote(oldCls) + "\"",
+                    "$1" + newCls + "\"");
+                System.out.println("[XMI] RENAME class: " + oldCls + " → " + newCls);
+            }
+        }
+
+        // ── DELETE CLASS ──────────────────────────────────────────────
+        else if (action.startsWith("DELETE CLASS") || action.startsWith("REMOVE CLASS")) {
+            String[] parts = action.split("\\s+");
+            if (parts.length >= 3) {
+                String cls = parts[2].replaceAll("\\|.*", "").trim();
+                // Supprime balises auto-fermantes et blocs complets
+                xml = xml.replaceAll(
+                    "(?s)<" + Pattern.quote(cls) + "(\\s[^>]*)?>.*?</" + Pattern.quote(cls) + ">", "");
+                xml = xml.replaceAll(
+                    "<" + Pattern.quote(cls) + "(\\s[^>]*)?" + "/>", "");
+                System.out.println("[XMI] DELETE class: " + cls);
+            }
+        }
+
+        // ── DELETE ATTRIBUTE ─────────────────────────────────────────
+        else if (action.startsWith("DELETE ATTRIBUTE") || action.startsWith("REMOVE ATTRIBUTE")) {
+            String[] parts = action.split("[\\s|]+");
+            if (parts.length >= 3) {
+                String fullAttr = parts[2];
+                String attrName = lastName(fullAttr);
+                xml = xml.replaceAll("\\s+" + Pattern.quote(attrName) + "=\"[^\"]*\"", "");
+                System.out.println("[XMI] DELETE attr: " + attrName);
+            }
+        }
+
+        // ── ADD CLASS — crée des éléments vides si non présents ──────
+        else if (action.startsWith("ADD CLASS")) {
+            // Rien à faire sur les instances existantes — la nouvelle classe
+            // n'existe pas encore dans les instances V1, c'est normal
+            System.out.println("[XMI] ADD CLASS (skipped — not in existing instances): " + action);
+        }
+
+        // ── ADD ATTRIBUTE — injecte une valeur par défaut ───────────
+        else if (action.startsWith("ADD ATTRIBUTE")) {
+            String[] parts = action.split("[\\s|]+");
+            if (parts.length >= 3) {
+                String fullAttr = parts[2];
+                String attrName = lastName(fullAttr);
+                String className = fullAttr.contains("::") ? fullAttr.split("::")[0] : "";
+                xml = injectDefaultAttribute(xml, className, attrName);
+                System.out.println("[XMI] ADD ATTRIBUTE default: " + className + "::" + attrName);
+            }
+        }
+
+        // ── ADD REFERENCE — pas d'impact sur XMI V1 existant ───────
+        else if (action.startsWith("ADD REFERENCE")) {
+            System.out.println("[XMI] ADD REFERENCE (skipped): " + action);
+        }
+
+        // ── CHANGE ATTRIBUTE (type) — pas d'impact sur la valeur ────
+        else if (action.startsWith("CHANGE ATTRIBUTE")) {
+            System.out.println("[XMI] CHANGE ATTRIBUTE (no-op on values): " + action);
+        }
+
+        // ── CHANGE REFERENCE (containment / multiplicity) ────────────
+        else if (action.startsWith("CHANGE REFERENCE")) {
+            System.out.println("[XMI] CHANGE REFERENCE (structural — no XMI edit needed): " + action);
+        }
+
+        // ── CHANGE CLASS (abstract / supertype) ─────────────────────
+        else if (action.startsWith("CHANGE CLASS")) {
+            System.out.println("[XMI] CHANGE CLASS (structural — no XMI edit needed): " + action);
+        }
+
+        // ── CHANGE PACKAGE (nsURI) ────────────────────────────────────
+        else if (action.startsWith("CHANGE PACKAGE")) {
+            System.out.println("[XMI] CHANGE PACKAGE (nsURI already handled): " + action);
+        }
+
+        return xml;
+    }
+
+    // Injecte un attribut avec valeur par défaut (chaine vide) dans tous
+    // les éléments d'une classe donnée (gère <tag/>, <tag ...>, pluriels, casse)
+    private String injectDefaultAttribute(String xml, String className, String attrName) {
+        if (className == null || className.isBlank() || attrName == null || attrName.isBlank())
+            return xml;
+
+        // Pattern qui matche <Class>, <class>, <Classs> (plural 's'), etc. sans être trop permissif.
+        Pattern tagPattern = Pattern.compile(
+            "(<" + Pattern.quote(className) + "(?:s)?\\b[^>]*)(/?>)",
+            Pattern.CASE_INSENSITIVE);
+
+        Matcher m = tagPattern.matcher(xml);
+        StringBuffer sb = new StringBuffer();
+        boolean foundAny = false;
+
+        while (m.find()) {
+            foundAny = true;
+            String tagStart = m.group(1); // e.g. "<patients" or "<patients attr='x'"
+            String close    = m.group(2); // ">" or "/>"
+
+            // N'injecter que si l'attribut n'est pas déjà présent
+            Pattern attrCheck = Pattern.compile("\\b" + Pattern.quote(attrName) + "\\s*=");
+            if (!attrCheck.matcher(tagStart).find()) {
+                String replacement = tagStart + " " + attrName + "=\"\"" + close;
+                m.appendReplacement(sb, Matcher.quoteReplacement(replacement));
+            } else {
+                // Conserver tel quel
+                m.appendReplacement(sb, Matcher.quoteReplacement(m.group(0)));
+            }
+        }
+        m.appendTail(sb);
+
+        if (!foundAny) {
+            // Essayer une autre stratégie : trouver éléments vides <class></class> et injecter dans la balise d'ouverture
+            Pattern openClose = Pattern.compile("(<" + Pattern.quote(className) + "(?:s)?\\b[^>]*>)(\\s*)(</" + Pattern.quote(className) + "(?:s)?>)",
+                    Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
+            Matcher m2 = openClose.matcher(sb.length() > 0 ? sb.toString() : xml);
+            StringBuffer sb2 = new StringBuffer();
+            while (m2.find()) {
+                String open = m2.group(1);
+                if (!open.matches("(?i).*\\b" + Pattern.quote(attrName) + "\\s*=.*")) {
+                    String repl = open.replaceFirst(">$", " " + attrName + "=\"\">");
+                    m2.appendReplacement(sb2, Matcher.quoteReplacement(repl + m2.group(2) + m2.group(3)));
+                } else {
+                    m2.appendReplacement(sb2, Matcher.quoteReplacement(m2.group(0)));
+                }
+            }
+            m2.appendTail(sb2);
+            return sb2.toString();
+        }
+
+        return sb.toString();
+    }
+
+    // Extrait le dernier segment après "::" ou retourne la chaîne telle quelle
+    private String lastName(String s) {
+        if (s == null) return "";
+        s = s.contains("|") ? s.substring(0, s.indexOf('|')).trim() : s.trim();
+        return s.contains("::") ? s.substring(s.lastIndexOf("::") + 2).trim() : s.trim();
+    }
+}

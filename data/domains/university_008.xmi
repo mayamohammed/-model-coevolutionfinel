@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<university:University
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:university="http://www.example.org/university"
+    xmi:id="_univ_8"
+    name="Universite_Tetouan_8"
+    foundedYear="2013"
+>
+  <faculties xmi:id="_fac_8" name="Faculte_8">
+    <students xmi:id="_stu_8" name="Meriem" grade="19.0" year="4" credits="25"/>
+    <courses xmi:id="_crs_8" title="Physique" credits="3" semester="2"/>
+  </faculties>
+</university:University>

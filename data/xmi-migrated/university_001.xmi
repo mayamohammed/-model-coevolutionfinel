@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<university:University
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:university="http://www.example.org/university"
+    xmi:id="_univ_1"
+    foundedYear="1953"
+>
+  <faculties xmi:id="_fac_1">
+    <students xmi:id="_stu_1" grade="18.0" year="1" credits="39"/>
+    <courses xmi:id="_crs_1" title="Langue" credits="4" semester="2"/>
+  </faculties>
+</university:University>

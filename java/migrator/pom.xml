@@ -1,16 +1,85 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
          http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
+
     <parent>
         <groupId>com.coevolution</groupId>
         <artifactId>model-metamodel-coevolution</artifactId>
         <version>1.0.0</version>
         <relativePath>../../pom.xml</relativePath>
     </parent>
+
     <artifactId>coevolution-migrator</artifactId>
     <packaging>jar</packaging>
     <name>CoEvolution :: Migrator</name>
+
+    <!-- ✅ Repo Eclipse pour ATL EMFTVM -->
+<!-- Remplace le repo eclipse-releases par celui-ci : -->
+<repositories>
+    <repository>
+        <id>atl</id>
+        <name>ATL Repository</name>
+        <url>https://repo.eclipse.org/content/groups/atl</url>
+    </repository>
+</repositories>
+
+    <dependencies>
+
+        <!-- Module core -->
+        <dependency>
+            <groupId>com.coevolution</groupId>
+            <artifactId>coevolution-core</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+
+        <!-- EMF Common -->
+        <dependency>
+            <groupId>org.eclipse.emf</groupId>
+            <artifactId>org.eclipse.emf.common</artifactId>
+            <version>2.29.0</version>
+        </dependency>
+
+        <!-- EMF Ecore -->
+        <dependency>
+            <groupId>org.eclipse.emf</groupId>
+            <artifactId>org.eclipse.emf.ecore</artifactId>
+            <version>2.18.0</version>
+        </dependency>
+
+        <!-- EMF XMI -->
+        <dependency>
+            <groupId>org.eclipse.emf</groupId>
+            <artifactId>org.eclipse.emf.ecore.xmi</artifactId>
+            <version>2.36.0</version>
+        </dependency>
+
+        <!-- Equinox Common standalone -->
+        <dependency>
+            <groupId>org.eclipse.platform</groupId>
+            <artifactId>org.eclipse.equinox.common</artifactId>
+            <version>3.18.100</version>
+        </dependency>
+
+   <!-- ATL EMFTVM - installés localement -->
+<dependency>
+    <groupId>org.eclipse.m2m</groupId>
+    <artifactId>org.eclipse.m2m.atl.emftvm</artifactId>
+    <version>local</version>
+</dependency>
+<dependency>
+    <groupId>org.eclipse.m2m</groupId>
+    <artifactId>org.eclipse.m2m.atl.common</artifactId>
+    <version>local</version>
+</dependency>
+        <dependency>
+            <groupId>org.ow2.asm</groupId>	
+            <artifactId>asm</artifactId>
+            <version>9.6</version>
+        </dependency>
+
+    </dependencies>
+
 </project>

@@ -2,7 +2,7 @@
 <ecommerce:Shop
     xmi:version="2.0"
     xmlns:xmi="http://www.omg.org/XMI"
-    xmlns:ecommerce="http://www.coevolution.com/ecommerce/v1"
+    xmlns:ecommerce="http://www.example.org/ecommerce"
     name="Boutique_Meknes_48"
 >
   <products name="Souris_48" price="1320.99" weight="11.0" stock="312"/>

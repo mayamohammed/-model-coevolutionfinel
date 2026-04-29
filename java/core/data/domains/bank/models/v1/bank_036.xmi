@@ -2,7 +2,7 @@
 <bank:Bank
     xmi:version="2.0"
     xmlns:xmi="http://www.omg.org/XMI"
-    xmlns:bank="http://www.coevolution.com/bank/v1"
+    xmlns:bank="http://www.example.org/bank"
     name="BanqueMaroc_36"
 >
   <accounts owner="Omar_36" balance="52070.0" rate="1.0" status="FERME"/>

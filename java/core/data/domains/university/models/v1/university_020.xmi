@@ -2,7 +2,7 @@
 <university:University
     xmi:version="2.0"
     xmlns:xmi="http://www.omg.org/XMI"
-    xmlns:university="http://www.coevolution.com/university/v1"
+    xmlns:university="http://www.example.org/university"
     name="Universite_Rabat_20"
 >
   <faculties name="Faculte_20">

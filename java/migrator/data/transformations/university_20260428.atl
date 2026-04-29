@@ -1,0 +1,60 @@
+-- ============================================================
+-- university_20260428.atl
+-- Label  : add-class-migration
+-- Source : university.ecore
+-- Target : university_v2.ecore
+-- Deltas : 1
+--   +classes : []
+--   -classes : []
+--   +attrs   : []
+--   -attrs   : []
+--   renames  : {}
+--   +refs    : []
+--   -refs    : []
+-- V2 nsURI  : 
+-- ============================================================
+module university_20260428;
+create OUT : Ecore from IN : Ecore;
+
+rule CopyEPackage {
+    from s : Ecore!EPackage
+    to   t : Ecore!EPackage (
+        name         <- s.name,
+        nsURI        <- s.nsURI,
+        nsPrefix     <- s.nsPrefix,
+        eClassifiers <- s.eClassifiers
+    )
+}
+
+rule CopyEClass {
+    from s : Ecore!EClass
+    to   t : Ecore!EClass (
+        name                <- s.name,
+        abstract            <- s.abstract,
+        eSuperTypes         <- s.eSuperTypes,
+        eStructuralFeatures <- s.eStructuralFeatures
+    )
+}
+
+rule CopyEAttribute {
+    from s : Ecore!EAttribute
+    to   t : Ecore!EAttribute (
+        name       <- s.name,
+        eType      <- s.eType,
+        lowerBound <- s.lowerBound,
+        upperBound <- s.upperBound,
+        changeable <- s.changeable,
+        derived    <- s.derived
+    )
+}
+
+rule CopyEReference {
+    from s : Ecore!EReference
+    to   t : Ecore!EReference (
+        name        <- s.name,
+        eType       <- s.eType,
+        lowerBound  <- s.lowerBound,
+        upperBound  <- s.upperBound,
+        containment <- s.containment
+    )
+}

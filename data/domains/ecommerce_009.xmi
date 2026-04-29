@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecommerce:Shop
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:ecommerce="http://www.example.org/ecommerce"
+    xmi:id="_shop_9"
+    name="Boutique_Oujda_9"
+    rating="4.0"
+>
+  <products xmi:id="_prod_9" name="Tablette_9" price="3863.99" weight="20.0" stock="18" category="Electronique"/>
+  <orders xmi:id="_ord_9" orderId="ORD_0009" total="8324.0" status="ACTIF"/>
+</ecommerce:Shop>

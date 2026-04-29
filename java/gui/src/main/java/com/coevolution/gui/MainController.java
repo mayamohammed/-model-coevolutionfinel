@@ -542,6 +542,7 @@ public class MainController implements Initializable {
          updateMigrationLabels(r);
          disableMigrationButtons(false);
          setStatus("Migration terminée — " + (r.success ? "SUCCESS ✅" : "FAILED ❌"));
+         if (btnApplyAtlOnFolder != null) btnApplyAtlOnFolder.setDisable(false);
          if (bottomTabPane != null) bottomTabPane.getSelectionModel().select(2);
      });
 
@@ -608,6 +609,15 @@ public class MainController implements Initializable {
         }
     }   
 
+    @FXML
+    private Button btnApplyAtlOnFolder;
+
+    @FXML
+    private Button btnOpenXmiV2Folder;
+
+    private String lastXmiV2OutputDirPath = null;
+    private String lastXmiReportJsonPath = null;
+    private String lastXmiReportCsvPath = null;
     @FXML
     private void onOpenOutputFolder(ActionEvent e) {
         if (lastOutputEcorePath == null) return;
@@ -1269,4 +1279,202 @@ public class MainController implements Initializable {
             containmentChanges, abstractChanges, superTypeChanges;
         final List<String> lines = new ArrayList<>();
     }
-}
+    @FXML
+    private void onApplyAtlOnFolder(ActionEvent e) {
+        if (m1File == null || m2File == null) {
+            setStatus("Chargez V1.ecore et V2.ecore d'abord.");
+            showErrorAlert("Erreur", "Fichiers manquants", "Chargez V1.ecore et V2.ecore d'abord.");
+            return;
+        }
+
+        if (lastPredictionJson == null || lastPredictionJson.isBlank()) {
+            setStatus("Analyse requise avant application ATL sur XMI.");
+            showErrorAlert("Erreur", "Analyse requise", "Lancez d'abord 'Run Analysis'.");
+            return;
+        }
+
+        if (currentDeltas == null || currentDeltas.isEmpty()) {
+            setStatus("Aucun delta trouvé. Relancez l'analyse.");
+            showErrorAlert("Erreur", "Aucun delta", "Aucun delta trouvé. Relancez l'analyse.");
+            return;
+        }
+
+        javafx.stage.DirectoryChooser dc = new javafx.stage.DirectoryChooser();
+        dc.setTitle("Choisir le dossier contenant les fichiers XMI V1");
+
+        File initialDir = detectProjectRoot();
+        if (initialDir != null && initialDir.exists() && initialDir.isDirectory()) {
+            dc.setInitialDirectory(initialDir);
+        }
+
+        File chosenFolder = dc.showDialog(null);
+        if (chosenFolder == null) {
+            setStatus("Sélection du dossier XMI annulée.");
+            return;
+        }
+
+        File[] xmiArray = chosenFolder.listFiles(f ->
+            f.isFile() && f.getName().toLowerCase().endsWith(".xmi")
+        );
+
+        if (xmiArray == null || xmiArray.length == 0) {
+            setStatus("Aucun fichier XMI trouvé dans le dossier sélectionné.");
+            showErrorAlert(
+                "Erreur",
+                "Aucun XMI trouvé",
+                "Aucun fichier .xmi trouvé dans :\n" + chosenFolder.getAbsolutePath()
+            );
+            return;
+        }
+
+        final List<File> xmiList = Arrays.asList(xmiArray);
+
+        if (piMigration != null) piMigration.setVisible(true);
+        if (btnApplyAtlOnFolder != null) btnApplyAtlOnFolder.setDisable(true);
+        if (btnOpenXmiV2Folder != null) btnOpenXmiV2Folder.setDisable(true);
+
+        setStatus("Application ATL sur " + xmiList.size() + " fichier(s) XMI V1 → V2...");
+        disableMigrationButtons(true);
+
+        Task<String> task = new Task<String>() {
+            @Override
+            protected String call() throws Exception {
+                File projectRoot = detectProjectRoot();
+                File outDir = new File(projectRoot, "data/xmi-v2");
+                File reportsDir = new File(projectRoot, "data/migration-reports");
+                File transDir = new File(projectRoot, "data/transformations");
+
+                outDir.mkdirs();
+                reportsDir.mkdirs();
+                transDir.mkdirs();
+
+                String label = extractJson(lastPredictionJson, "prediction");
+                String confStr = extractJson(lastPredictionJson, "confidencepct");
+                double conf = 0.9;
+
+                try {
+                    conf = Double.parseDouble(confStr) / 100.0;
+                } catch (Exception ignore) {
+                }
+
+                com.coevolution.migrator.TransformationGenerator tg =
+                    new com.coevolution.migrator.TransformationGenerator(transDir.getAbsolutePath());
+
+                com.coevolution.migrator.TransformationGenerator.MigrationPlan plan =
+                    tg.generatePlan(
+                        m1File.getAbsolutePath(),
+                        m2File.getAbsolutePath(),
+                        label,
+                        conf,
+                        new ArrayList<>(currentDeltas)
+                    );
+
+                com.coevolution.migrator.XmiTransformationRunner runner =
+                    new com.coevolution.migrator.XmiTransformationRunner(outDir.getAbsolutePath());
+
+                com.coevolution.migrator.XmiMigrationResult migResult =
+                    runner.run(plan, xmiList);
+
+                com.coevolution.migrator.XmiConformanceValidator validator =
+                    new com.coevolution.migrator.XmiConformanceValidator();
+
+                com.coevolution.migrator.XmiConformanceValidator.ValidationReport valReport =
+                    validator.validateAll(outDir, m2File);
+
+                com.coevolution.migrator.XmiReportExporter exporter =
+                    new com.coevolution.migrator.XmiReportExporter(reportsDir.getAbsolutePath());
+
+                lastXmiReportJsonPath = exporter.exportJson(migResult, valReport);
+                lastXmiReportCsvPath = exporter.exportCsv(migResult, valReport);
+                lastXmiV2OutputDirPath = outDir.getAbsolutePath();
+
+                return String.format(
+                    "\n\n=== APPLY ATL ON XMI FOLDER ===\n" +
+                    "Dossier source : %s\n" +
+                    "XMI V1         : %d fichiers\n" +
+                    "Succès         : %d\n" +
+                    "Échecs         : %d\n" +
+                    "Durée moy.     : %d ms\n" +
+                    "Valides V2     : %d / %d\n" +
+                    "Output         : %s\n" +
+                    "Rapport JSON   : %s\n" +
+                    "Rapport CSV    : %s\n",
+                    chosenFolder.getAbsolutePath(),
+                    xmiList.size(),
+                    migResult.success,
+                    migResult.failed,
+                    migResult.avgDurationMs,
+                    valReport.valid,
+                    valReport.total,
+                    outDir.getAbsolutePath(),
+                    lastXmiReportJsonPath,
+                    lastXmiReportCsvPath
+                );
+            }
+        };
+
+        task.setOnSucceeded(ev -> {
+            if (piMigration != null) piMigration.setVisible(false);
+            if (btnApplyAtlOnFolder != null) btnApplyAtlOnFolder.setDisable(false);
+            if (btnOpenXmiV2Folder != null) btnOpenXmiV2Folder.setDisable(false);
+
+            disableMigrationButtons(false);
+
+            if (taMigrationResult != null) {
+                taMigrationResult.appendText(task.getValue());
+            }
+
+            if (bottomTabPane != null) {
+                bottomTabPane.getSelectionModel().select(2);
+            }
+
+            setStatus("XMI V1 → V2 terminé avec succès !");
+        });
+
+        task.setOnFailed(ev -> {
+            if (piMigration != null) piMigration.setVisible(false);
+            if (btnApplyAtlOnFolder != null) btnApplyAtlOnFolder.setDisable(false);
+
+            disableMigrationButtons(false);
+
+            Throwable ex = task.getException();
+            String err = ex != null ? ex.getMessage() : "Erreur inconnue";
+
+            setStatus("Erreur Apply ATL: " + err);
+            showErrorAlert("Erreur", "Échec Apply ATL on Folder", err);
+
+            if (taMigrationResult != null) {
+                taMigrationResult.appendText(
+                    "\n\n=== APPLY ATL ON XMI FOLDER ===\n" +
+                    "ERREUR : " + err + "\n"
+                );
+            }
+        });
+
+        Thread th = new Thread(task, "apply-atl-xmi");
+        th.setDaemon(true);
+        th.start();
+    }
+
+    @FXML
+    private void onOpenXmiV2Folder(ActionEvent e) {
+        File dir;
+
+        if (lastXmiV2OutputDirPath != null && !lastXmiV2OutputDirPath.isBlank()) {
+            dir = new File(lastXmiV2OutputDirPath);
+        } else {
+            dir = new File(detectProjectRoot(), "data/xmi-v2");
+        }
+
+        if (!dir.exists()) {
+            dir.mkdirs();
+        }
+
+        try {
+            java.awt.Desktop.getDesktop().open(dir);
+            setStatus("Ouvert : " + dir.getAbsolutePath());
+        } catch (Exception ex) {
+            setStatus("Impossible d'ouvrir XMI V2 : " + ex.getMessage());
+        }
+    }
+    }

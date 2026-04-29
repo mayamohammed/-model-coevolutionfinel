@@ -29,9 +29,9 @@ public class ATLTransformationRunner {
         new File(outputDir).mkdirs();
     }
 
-    
-    
-    
+    // ============================================================
+    // RUN
+    // ============================================================
     public MigrationResult run(MigrationPlan plan) {
     	
         long start = System.currentTimeMillis();
@@ -88,9 +88,9 @@ public class ATLTransformationRunner {
         return results;
     }
 
-    
-    
-    
+    // ============================================================
+    // SIMULATE
+    // ============================================================
     private void simulateMigration(MigrationPlan plan, MigrationResult result) throws IOException {
         File src = new File(plan.getSourceModel());
         if (!src.exists())
@@ -132,9 +132,9 @@ public class ATLTransformationRunner {
                 result.getLinesIn(), result.getLinesOut(), new File(outFile).getName());
     }
 
-    
-    
-    
+    // ============================================================
+    // APPLY ACTIONS
+    // ============================================================
     private String applyActions(String content, MigrationPlan plan) {
         String transformed = content;
 
@@ -237,9 +237,9 @@ public class ATLTransformationRunner {
         return m.find() ? m.group(1) : null;
     }
 
-    
-    
-    
+    // ============================================================
+    // ACTION : CHANGE PACKAGE nsURI
+    // ============================================================
     private String applyPackageNsUriChange(String content, String action) {
         Pattern p = Pattern.compile("nsURI:\\s*(\\S+)\\s*->\\s*(\\S+)");
         Matcher m = p.matcher(action);
@@ -253,9 +253,9 @@ public class ATLTransformationRunner {
         return content;
     }
 
-    
-    
-    
+    // ============================================================
+    // ACTION : ADD CLASS
+    // ============================================================
     private String applyAddClass(String content, String action) {
         Pattern p = Pattern.compile("ADD CLASS\\s+([A-Za-z0-9_]+)");
         Matcher m = p.matcher(action);
@@ -288,9 +288,9 @@ public class ATLTransformationRunner {
         return "\n  " + block.trim() + "\n";
     }
 
-    
-    
-    
+    // ============================================================
+    // ACTION : DELETE CLASS
+    // ============================================================
     private String applyDeleteClass(String content, String action) {
         Pattern p = Pattern.compile("DELETE CLASS\\s+([A-Za-z0-9_]+)");
         Matcher m = p.matcher(action);
@@ -305,9 +305,9 @@ public class ATLTransformationRunner {
         return content;
     }
 
-    
-    
-    
+    // ============================================================
+    // ACTION : DELETE ATTRIBUTE
+    // ============================================================
     private String applyDeleteAttribute(String content, String action) {
         Pattern p = Pattern.compile(
                 "DELETE ATTRIBUTE\\s+([A-Za-z0-9_]+)::([A-Za-z0-9_]+)");
@@ -325,9 +325,9 @@ public class ATLTransformationRunner {
         return content;
     }
 
-    
-    
-    
+    // ============================================================
+    // ACTION : DELETE REFERENCE
+    // ============================================================
     private String applyDeleteReference(String content, String action) {
         Pattern p = Pattern.compile(
                 "DELETE REFERENCE\\s+([A-Za-z0-9_]+)::([A-Za-z0-9_]+)");
@@ -345,9 +345,9 @@ public class ATLTransformationRunner {
         return content;
     }
 
-    
-    
-    
+    // ============================================================
+    // ACTION : ADD ATTRIBUTE
+    // ============================================================
     private String applyAddAttribute(String content, String action) {
         Pattern p = Pattern.compile(
                 "ADD ATTRIBUTE\\s+([A-Za-z0-9_]+)::([A-Za-z0-9_]+)");
@@ -380,9 +380,9 @@ public class ATLTransformationRunner {
         return content;
     }
 
-    
-    
-    
+    // ============================================================
+    // ACTION : ADD REFERENCE
+    // ============================================================
     private String applyAddReference(String content, String action) {
         Pattern p = Pattern.compile(
                 "ADD REFERENCE\\s+([A-Za-z0-9_]+)::([A-Za-z0-9_]+)");
@@ -435,9 +435,9 @@ public class ATLTransformationRunner {
         return null;
     }
 
-    
-    
-    
+    // ============================================================
+    // ACTION : CHANGE ATTRIBUTE (type)
+    // ============================================================
     private String applyChangeAttribute(String content, String action) {
         Pattern p = Pattern.compile(
                 "CHANGE ATTRIBUTE\\s+([A-Za-z0-9_]+)::([A-Za-z0-9_]+)" +
@@ -492,7 +492,7 @@ public class ATLTransformationRunner {
     }
 
     private String toEcoreType(String shortName) {
-        String base = "ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#
+        String base = "ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//";
         switch (shortName) {
             case "EString":  return base + "EString";
             case "EInt":     return base + "EInt";
@@ -503,13 +503,13 @@ public class ATLTransformationRunner {
             case "EByte":    return base + "EByte";
             case "EChar":    return base + "EChar";
             default:
-                return shortName.contains(":
+                return shortName.contains("://") ? shortName : base + shortName;
         }
     }
 
     private String resolveAttrTypeFromV2(String className, String attrName) {
         String fallback =
-                "ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#
+                "ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString";
         if (v2Content == null || v2Content.isBlank()) return fallback;
 
         String v2ClassBlock = extractEClassBlock(v2Content, className);
@@ -534,9 +534,9 @@ public class ATLTransformationRunner {
         return fallback;
     }
 
-    
-    
-    
+    // ============================================================
+    // ACTION : RENAME ATTRIBUTE
+    // ============================================================
     private String applyRenameAttribute(String content, String action) {
         Pattern p = Pattern.compile(
                 "RENAME ATTRIBUTE\\s+([A-Za-z0-9_]+)::([A-Za-z0-9_]+)" +
@@ -586,7 +586,7 @@ public class ATLTransformationRunner {
                     movedAttr =
                         "\n    <eStructuralFeatures xsi:type=\"ecore:EAttribute\"\n" +
                         "        name=\"" + newAttr + "\"\n" +
-                        "        eType=\"ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#
+                        "        eType=\"ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString\"/>\n";
                 }
                 String updatedSrc = removeStructuralFeature(srcBlock, oldAttr);
                 String tmp = content.replace(srcBlock, updatedSrc);
@@ -602,9 +602,9 @@ public class ATLTransformationRunner {
         return content;
     }
 
-    
-    
-    
+    // ============================================================
+    // ACTION : CHANGE CLASS (supertypes + abstract)
+    // ============================================================
     private String applyChangeClass(String content, String action) {
 
         Pattern pSuper = Pattern.compile(
@@ -623,7 +623,7 @@ public class ATLTransformationRunner {
                         String t = s.trim();
                         if (!t.isEmpty()) {
                             if (superRef.length() > 0) superRef.append(" ");
-                            superRef.append("#
+                            superRef.append("#//").append(t);
                         }
                     }
                     String updated;
@@ -674,9 +674,9 @@ public class ATLTransformationRunner {
         return content;
     }
 
-    
-    
-    
+    // ============================================================
+    // ACTION : CHANGE REFERENCE multiplicity
+    // ============================================================
     private String applyReferenceMultiplicityChange(String content, String action) {
         Pattern p = Pattern.compile(
                 "CHANGE REFERENCE\\s+([A-Za-z0-9_]+)::([A-Za-z0-9_]+)" +
@@ -724,9 +724,9 @@ public class ATLTransformationRunner {
         return content;
     }
 
-    
-    
-    
+    // ============================================================
+    // ACTION : CHANGE REFERENCE containment
+    // ============================================================
     private String applyReferenceContainmentChange(String content, String action) {
         Pattern p = Pattern.compile(
                 "CHANGE REFERENCE\\s+([A-Za-z0-9_]+)::([A-Za-z0-9_]+)" +
@@ -765,9 +765,9 @@ public class ATLTransformationRunner {
         return content;
     }
 
-    
-    
-    
+    // ============================================================
+    // HELPERS XML
+    // ============================================================
     private boolean containsClass(String content, String className) {
         Pattern p = Pattern.compile(
                 "<eClassifiers\\b[^>]*\\bname=\"" + Pattern.quote(className) + "\"");
@@ -808,17 +808,17 @@ public class ATLTransformationRunner {
         return classBlock;
     }
 
-    
-    
-    
+    // ============================================================
+    // ECLIPSE ATL
+    // ============================================================
     private void runEclipseAtl(MigrationPlan plan, MigrationResult result) throws Exception {
         throw new UnsupportedOperationException(
                 "Eclipse ATL runtime not configured. Use SIMULATE mode.");
     }
 
-    
-    
-    
+    // ============================================================
+    // MigrationResult DTO
+    // ============================================================
     public static class MigrationResult {
         private MigrationPlan plan;
         private boolean success;

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bank:Bank
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:bank="http://www.example.org/bank"
+    xmi:id="_bank_3"
+    city="Fes"
+>
+  <accounts xmi:id="_acc_3" owner="Nadia_3" balance="24588.0" rate="3.0" status="INACTIF" accountNr="MA0961327952"/>
+  <transactions xmi:id="_tx_3" txId="TX_000003" amount="4955.0" type="CREDIT"/>
+</bank:Bank>

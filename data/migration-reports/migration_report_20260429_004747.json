@@ -1,0 +1,31 @@
+{
+  "report_type": "migration_s7",
+  "date": "2026-04-29 00:47:47",
+  "semaine": 7,
+  "summary": {
+    "total":   1,
+    "success": 1,
+    "failed":  0,
+    "valid":   0,
+    "success_rate_pct": 100.00,
+    "validation_rate_pct": 0.00
+  },
+  "label_distribution": {
+    "": 1
+  },
+  "details": [
+    {
+      "index": 0,
+      "source":     "hospital_complex_v1.ecore",
+      "atl_file":   "hospital_complex_20260429.atl",
+      "label":      "",
+      "confidence": 0.0000,
+      "success":    true,
+      "duration_ms":23,
+      "lines_in":   45,
+      "lines_out":  47,
+      "valid":      false,
+      "warnings":   0
+    }
+  ]
+}

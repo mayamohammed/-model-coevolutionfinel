@@ -2,7 +2,7 @@
 <company:Company
     xmi:version="2.0"
     xmlns:xmi="http://www.omg.org/XMI"
-    xmlns:company="http://www.coevolution.com/company/v1"
+    xmlns:company="http://www.example.org/company"
     name="SaharaCo_7"
     location="Rabat"
 >

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<univ:Department
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:univ="http://example.org/university/v2">
+
+  <courses title="Programmation Orientée Objet" credits="4"/>
+  <courses title="Architecture Logicielle" credits="5"/>
+  <courses title="DevOps et Cloud" credits="3"/>
+  <courses title="Machine Learning" credits="5"/>
+  <courses title="Sécurité Informatique" credits="3"/>
+  <professors/>
+  <professors/>
+
+</univ:Department>

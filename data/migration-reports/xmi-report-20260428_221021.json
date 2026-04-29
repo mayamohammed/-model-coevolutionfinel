@@ -1,0 +1,19 @@
+{
+  "timestamp": "20260428_221021",
+  "migration": {
+    "total": 5,
+    "success": 5,
+    "failed": 0,
+    "avg_duration_ms": 6,
+    "output_dir": "C:/Users/maya mohammed/ecli/model-metamodel-coevolution5/data/xmi-v2"
+  },
+  "validation": {
+    "total": 10,
+    "valid": 10,
+    "invalid": 0,
+    "validity_rate_pct": 100.0,
+    "invalid_files": [
+
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<university:University
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:university="http://www.example.org/university"
+    xmi:id="_univ_9"
+    name="Universite_Casablanca_9"
+    foundedYear="1976"
+>
+  <faculties xmi:id="_fac_9" name="Faculte_9">
+    <students xmi:id="_stu_9" name="Amine" grade="17.0" year="3" credits="17"/>
+    <courses xmi:id="_crs_9" title="Langue" credits="5" semester="1"/>
+  </faculties>
+</university:University>

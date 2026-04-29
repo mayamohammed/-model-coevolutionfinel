@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<company:Company
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:company="http://www.example.org/company"
+    xmi:id="_company_4"
+    name="GammaInc_4"
+    location="Oujda"
+    employeeCount="886"
+>
+  <departments xmi:id="_dept_4" name="RessourcesHumaines" budget="60756.0">
+    <employees xmi:id="_emp_4" name="Omar" salary="6085.0" age="47" phone="+212684177727"/>
+  </departments>
+</company:Company>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<university:University
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:university="http://www.example.org/university"
+    xmi:id="_univ_2"
+    name="Universite_Meknes_2"
+    foundedYear="1979"
+>
+  <faculties xmi:id="_fac_2" name="Faculte_2">
+    <students xmi:id="_stu_2" name="Hassan" grade="18.0" year="4" credits="29"/>
+    <courses xmi:id="_crs_2" title="Histoire" credits="3" semester="2"/>
+  </faculties>
+</university:University>

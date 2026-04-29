@@ -18,14 +18,33 @@
           <Label text="AI-Powered Migration Tool" styleClass="nav-subtitle"/>
         </VBox>
       </HBox>
+
       <Region HBox.hgrow="ALWAYS"/>
+
       <HBox spacing="8" alignment="CENTER" styleClass="nav-actions">
-        <Button text="&#x2699; AI Config" styleClass="btn-nav-ghost" onAction="#onConfigureAI"/>
+        <Button text="&#x2699; AI Config"
+                styleClass="btn-nav-ghost"
+                onAction="#onConfigureAI"/>
         <Separator orientation="VERTICAL" styleClass="nav-sep"/>
-        <Button text="&#x25BA; Run Analysis" styleClass="btn-primary" onAction="#onRunAnalysis"/>
-        <Button fx:id="btnRunMigration" text="&#x1F680; Run Migration" styleClass="btn-success" onAction="#onRunMigration" disable="true"/>
+        <Button text="&#x25BA; Run Analysis"
+                styleClass="btn-primary"
+                onAction="#onRunAnalysis"/>
+        <Button fx:id="btnRunMigration"
+                text="&#x1F680; Run Migration"
+                styleClass="btn-success"
+                onAction="#onRunMigration"
+                disable="true"/>
+        
+        <!-- ✅ NOUVEAU BOUTON : choisir dossier XMI V1 et appliquer ATL -->
+        <Button fx:id="btnApplyAtlOnFolder"
+                text="&#x1F4C2; Apply ATL on XMI V1"
+                styleClass="btn-xmi"
+                onAction="#onApplyAtlOnFolder"
+                disable="true"/>
       </HBox>
+
       <Region minWidth="16"/>
+
       <HBox alignment="CENTER" styleClass="api-status-box" spacing="6">
         <Label fx:id="lblApiStatus" text="&#x25CF; API" styleClass="api-dot-offline"/>
       </HBox>
@@ -47,18 +66,24 @@
         </HBox>
       </HBox>
 
-      <SplitPane orientation="VERTICAL" VBox.vgrow="ALWAYS"
-                 dividerPositions="0.45" styleClass="main-split">
+      <SplitPane orientation="VERTICAL"
+                 VBox.vgrow="ALWAYS"
+                 dividerPositions="0.45"
+                 styleClass="main-split">
 
-        <SplitPane orientation="HORIZONTAL" dividerPositions="0.5" styleClass="tree-split">
+        <SplitPane orientation="HORIZONTAL"
+                   dividerPositions="0.5"
+                   styleClass="tree-split">
 
           <VBox styleClass="panel-card" spacing="0">
             <HBox styleClass="panel-header" alignment="CENTER_LEFT" spacing="8">
               <Label text="&#x25C8;" styleClass="panel-icon-v1"/>
               <Label text="Source Metamodel" styleClass="panel-title"/>
               <Region HBox.hgrow="ALWAYS"/>
-              <Button fx:id="btnLoadV1" text="&#x1F4C2; Source V1"
-                      styleClass="btn-header-v1" onAction="#onLoadV1"/>
+              <Button fx:id="btnLoadV1"
+                      text="&#x1F4C2; Source V1"
+                      styleClass="btn-header-v1"
+                      onAction="#onLoadV1"/>
               <Label text="V1" styleClass="badge-v1"/>
             </HBox>
             <TreeView fx:id="tvM1" VBox.vgrow="ALWAYS" styleClass="tree-view-dark"/>
@@ -69,8 +94,10 @@
               <Label text="&#x25C8;" styleClass="panel-icon-v2"/>
               <Label text="Target Metamodel" styleClass="panel-title"/>
               <Region HBox.hgrow="ALWAYS"/>
-              <Button fx:id="btnLoadV2" text="&#x1F4C2; Target V2"
-                      styleClass="btn-header-v2" onAction="#onLoadV2"/>
+              <Button fx:id="btnLoadV2"
+                      text="&#x1F4C2; Target V2"
+                      styleClass="btn-header-v2"
+                      onAction="#onLoadV2"/>
               <Label text="V2" styleClass="badge-v2"/>
             </HBox>
             <TreeView fx:id="tvM2" VBox.vgrow="ALWAYS" styleClass="tree-view-dark"/>
@@ -82,51 +109,64 @@
 
           <HBox styleClass="stats-bar" spacing="0"
                 minHeight="64" maxHeight="64" prefHeight="64">
+
             <VBox styleClass="stat-card" alignment="CENTER" HBox.hgrow="ALWAYS">
               <Label fx:id="lblDeltaSize" text="&#x2014;" styleClass="stat-value"/>
               <Label text="DELTAS" styleClass="stat-label"/>
             </VBox>
             <Separator orientation="VERTICAL" styleClass="stat-sep"/>
+
             <VBox styleClass="stat-card" alignment="CENTER" HBox.hgrow="ALWAYS">
               <Label fx:id="lblComplexity" text="&#x2014;" styleClass="stat-value"/>
               <Label text="COMPLEXITY" styleClass="stat-label"/>
             </VBox>
             <Separator orientation="VERTICAL" styleClass="stat-sep"/>
+
             <VBox styleClass="stat-card" alignment="CENTER" HBox.hgrow="ALWAYS">
               <Label fx:id="lblBreaking" text="&#x2014;" styleClass="stat-value-breaking"/>
               <Label text="BREAKING" styleClass="stat-label"/>
             </VBox>
             <Separator orientation="VERTICAL" styleClass="stat-sep"/>
+
             <VBox styleClass="stat-card" alignment="CENTER" HBox.hgrow="ALWAYS">
               <Label fx:id="lblMigStatus" text="&#x2014;" styleClass="stat-value"/>
               <Label text="STATUS" styleClass="stat-label"/>
             </VBox>
             <Separator orientation="VERTICAL" styleClass="stat-sep"/>
+
             <VBox styleClass="stat-card" alignment="CENTER" HBox.hgrow="ALWAYS">
               <Label fx:id="lblMigValid" text="&#x2014;" styleClass="stat-value"/>
               <Label text="VALID" styleClass="stat-label"/>
             </VBox>
             <Separator orientation="VERTICAL" styleClass="stat-sep"/>
+
             <VBox styleClass="stat-card-wide" alignment="CENTER_LEFT" HBox.hgrow="ALWAYS">
               <Label fx:id="lblMigAtl" text="&#x2014;" styleClass="stat-atl"/>
               <Label text="ATL FILE" styleClass="stat-label"/>
             </VBox>
             <Separator orientation="VERTICAL" styleClass="stat-sep"/>
+
             <VBox styleClass="stat-card" alignment="CENTER" HBox.hgrow="NEVER">
-              <ProgressIndicator fx:id="piMigration" visible="false"
-                                 prefWidth="28" prefHeight="28"
+              <ProgressIndicator fx:id="piMigration"
+                                 visible="false"
+                                 prefWidth="28"
+                                 prefHeight="28"
                                  styleClass="progress-spin"/>
             </VBox>
           </HBox>
 
-          <TabPane fx:id="bottomTabPane" VBox.vgrow="ALWAYS"
-                   styleClass="result-tabs" tabClosingPolicy="UNAVAILABLE">
+          <TabPane fx:id="bottomTabPane"
+                   VBox.vgrow="ALWAYS"
+                   styleClass="result-tabs"
+                   tabClosingPolicy="UNAVAILABLE">
 
             <Tab text="  Deltas  " styleClass="tab-item">
               <VBox spacing="0" VBox.vgrow="ALWAYS">
-                <TableView fx:id="tblDeltas" VBox.vgrow="ALWAYS" styleClass="delta-table">
+                <TableView fx:id="tblDeltas"
+                           VBox.vgrow="ALWAYS"
+                           styleClass="delta-table">
                   <columns>
-                    <TableColumn fx:id="colDeltaType"    text="TYPE"    prefWidth="110"/>
+                    <TableColumn fx:id="colDeltaType" text="TYPE" prefWidth="110"/>
                     <TableColumn fx:id="colDeltaElement" text="ELEMENT" prefWidth="260"/>
                     <TableColumn fx:id="colDeltaDetails" text="DETAILS" prefWidth="700"/>
                   </columns>
@@ -153,6 +193,7 @@
                 <padding>
                   <Insets top="12" right="12" bottom="12" left="12"/>
                 </padding>
+
                 <HBox spacing="8" alignment="CENTER_LEFT">
                   <Button fx:id="btnOpenOutput"
                           text="&#x1F4C4; Open Output .ecore"
@@ -179,7 +220,13 @@
                           styleClass="btn-file"
                           onAction="#onOpenAtlFile"
                           disable="true"/>
+                 <Button fx:id="btnOpenXmiV2Folder"
+        text="&#x1F4C2; Open XMI V2"
+        styleClass="btn-file"
+        onAction="#onOpenXmiV2Folder"
+        disable="true"/>
                 </HBox>
+
                 <TextArea fx:id="taMigrationResult"
                           VBox.vgrow="ALWAYS"
                           editable="false"
@@ -199,7 +246,10 @@
   <bottom>
     <HBox styleClass="status-bar" alignment="CENTER_LEFT" spacing="12">
       <Label text="&#x2B21;" styleClass="status-icon"/>
-      <Label fx:id="lblStatusBar" text="Ready" styleClass="status-text" HBox.hgrow="ALWAYS"/>
+      <Label fx:id="lblStatusBar"
+             text="Ready"
+             styleClass="status-text"
+             HBox.hgrow="ALWAYS"/>
       <Label text="v1.0.0" styleClass="status-version"/>
     </HBox>
   </bottom>

@@ -1,0 +1,60 @@
+-- ============================================================
+-- hospital_complex_20260428.atl
+-- Label  : 
+-- Source : hospital_complex_v1.ecore
+-- Target : hospital_complex_v2.ecore
+-- Deltas : 10
+--   +classes : [Person | EClass added, Room | EClass added]
+--   -classes : []
+--   +attrs   : [Patient::email, Doctor::licenseNumber, Room::number]
+--   -attrs   : [Patient::name, Patient::age]
+--   renames  : {Doctor::fullName=Person::fullName, Doctor::speciality=Doctor::specialty}
+--   +refs    : [rooms]
+--   -refs    : []
+-- V2 nsURI  : http://example.org/hospital/v2
+-- ============================================================
+module hospital_complex_20260428;
+create OUT : Ecore from IN : Ecore;
+
+rule CopyEPackage {
+    from s : Ecore!EPackage
+    to   t : Ecore!EPackage (
+        name         <- s.name,
+        nsURI        <- s.nsURI,
+        nsPrefix     <- s.nsPrefix,
+        eClassifiers <- s.eClassifiers
+    )
+}
+
+rule CopyEClass {
+    from s : Ecore!EClass
+    to   t : Ecore!EClass (
+        name                <- s.name,
+        abstract            <- s.abstract,
+        eSuperTypes         <- s.eSuperTypes,
+        eStructuralFeatures <- s.eStructuralFeatures
+    )
+}
+
+rule CopyEAttribute {
+    from s : Ecore!EAttribute
+    to   t : Ecore!EAttribute (
+        name       <- s.name,
+        eType      <- s.eType,
+        lowerBound <- s.lowerBound,
+        upperBound <- s.upperBound,
+        changeable <- s.changeable,
+        derived    <- s.derived
+    )
+}
+
+rule CopyEReference {
+    from s : Ecore!EReference
+    to   t : Ecore!EReference (
+        name        <- s.name,
+        eType       <- s.eType,
+        lowerBound  <- s.lowerBound,
+        upperBound  <- s.upperBound,
+        containment <- s.containment
+    )
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bank:Bank
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:bank="http://www.example.org/bank"
+    xmi:id="_bank_4"
+    name="BanqueMaroc_4"
+    city="BeniMellal"
+>
+  <accounts xmi:id="_acc_4" owner="Rachid_4" balance="99145.0" rate="1.0" status="FERME" accountNr="MA0044717950"/>
+  <transactions xmi:id="_tx_4" txId="TX_000004" amount="1858.0" type="CREDIT"/>
+</bank:Bank>

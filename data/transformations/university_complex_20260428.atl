@@ -1,0 +1,60 @@
+-- ============================================================
+-- university_complex_20260428.atl
+-- Label  : 
+-- Source : university_complex_v1.ecore
+-- Target : university_complex_v2.ecore
+-- Deltas : 31
+--   +classes : [Enrollment | EClass added, Campus | EClass added, Building | EClass added]
+--   -classes : []
+--   +attrs   : [email, birthYear, program, officeNumber, courseName, courseCode, city, foundedYear, grade, semester, campusName, capacity, buildingName, floors]
+--   -attrs   : [name, age, address, major, rank, salary, budget, location]
+--   renames  : {fullName=fullName, title=title}
+--   +refs    : [enrollments, head, course, buildings]
+--   -refs    : []
+-- V2 nsURI  : http://example.org/university/v2
+-- ============================================================
+module university_complex_20260428;
+create OUT : Ecore from IN : Ecore;
+
+rule CopyEPackage {
+    from s : Ecore!EPackage
+    to   t : Ecore!EPackage (
+        name         <- s.name,
+        nsURI        <- s.nsURI,
+        nsPrefix     <- s.nsPrefix,
+        eClassifiers <- s.eClassifiers
+    )
+}
+
+rule CopyEClass {
+    from s : Ecore!EClass
+    to   t : Ecore!EClass (
+        name                <- s.name,
+        abstract            <- s.abstract,
+        eSuperTypes         <- s.eSuperTypes,
+        eStructuralFeatures <- s.eStructuralFeatures
+    )
+}
+
+rule CopyEAttribute {
+    from s : Ecore!EAttribute
+    to   t : Ecore!EAttribute (
+        name       <- s.name,
+        eType      <- s.eType,
+        lowerBound <- s.lowerBound,
+        upperBound <- s.upperBound,
+        changeable <- s.changeable,
+        derived    <- s.derived
+    )
+}
+
+rule CopyEReference {
+    from s : Ecore!EReference
+    to   t : Ecore!EReference (
+        name        <- s.name,
+        eType       <- s.eType,
+        lowerBound  <- s.lowerBound,
+        upperBound  <- s.upperBound,
+        containment <- s.containment
+    )
+}

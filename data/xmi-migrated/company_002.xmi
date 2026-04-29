@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<company:Company
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:company="http://www.example.org/company"
+    xmi:id="_company_2"
+    employeeCount="72"
+>
+  <departments xmi:id="_dept_2">
+    <employees xmi:id="_emp_2" phone="+212636576170"/>
+  </departments>
+</company:Company>

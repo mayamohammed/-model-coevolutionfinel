@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecommerce:Shop
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:ecommerce="http://www.example.org/ecommerce"
+    xmi:id="_shop_10"
+    name="Boutique_Tetouan_10"
+    rating="2.0"
+>
+  <products xmi:id="_prod_10" name="Laptop_10" price="4379.99" weight="7.0" stock="212" category="Electronique"/>
+  <orders xmi:id="_ord_10" orderId="ORD_0010" total="6107.0" status="EN_ATTENTE"/>
+</ecommerce:Shop>

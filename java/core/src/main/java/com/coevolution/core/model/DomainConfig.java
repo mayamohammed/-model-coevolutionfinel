@@ -48,3 +48,5 @@ public class DomainConfig {
         return "DomainConfig{name=" + name + "}";
     }
 }
+
+

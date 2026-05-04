@@ -1,6 +1,6 @@
 -- ============================================================
 -- hospital_complex_20260429.atl
--- Label  : 
+-- Label  : MIXED
 -- Source : hospital_complex_v1.ecore
 -- Target : hospital_complex_v2.ecore
 -- Deltas : 10
@@ -16,30 +16,49 @@
 module hospital_complex_20260429;
 create OUT : Ecore from IN : Ecore;
 
-rule CopyEPackage {
+helper def : classesToRemove : Set(String)        = Set{};
+helper def : attrsToRemove   : Set(String)        = Set{'name', 'age'};
+helper def : refsToRemove    : Set(String)        = Set{};
+helper def : renameMap       : Map(String,String) = Map{'fullName' -> 'fullName', 'speciality' -> 'specialty'};
+
+rule MixedEPackage {
     from s : Ecore!EPackage
     to   t : Ecore!EPackage (
         name         <- s.name,
         nsURI        <- s.nsURI,
         nsPrefix     <- s.nsPrefix,
         eClassifiers <- s.eClassifiers
+            ->select(c | not thisModule.classesToRemove->includes(c.name))
+            ->collect(c | thisModule.resolveTemp(c, 't'))
     )
 }
 
-rule CopyEClass {
-    from s : Ecore!EClass
+rule MixedEClass {
+    from s : Ecore!EClass (
+        not thisModule.classesToRemove->includes(s.name)
+    )
     to   t : Ecore!EClass (
-        name                <- s.name,
-        abstract            <- s.abstract,
-        eSuperTypes         <- s.eSuperTypes,
+        name        <- s.name,
+        abstract    <- s.abstract,
+        eSuperTypes <- s.eSuperTypes
+            ->select(st | not thisModule.classesToRemove->includes(st.name)),
         eStructuralFeatures <- s.eStructuralFeatures
+            ->reject(f | (f.oclIsKindOf(Ecore!EAttribute)
+                          and thisModule.attrsToRemove->includes(f.name))
+                      or (f.oclIsKindOf(Ecore!EReference)
+                          and thisModule.refsToRemove->includes(f.name)))
+            ->collect(f | thisModule.resolveTemp(f, 't'))
     )
 }
 
-rule CopyEAttribute {
-    from s : Ecore!EAttribute
+rule MixedEAttribute {
+    from s : Ecore!EAttribute (
+        not thisModule.attrsToRemove->includes(s.name)
+    )
     to   t : Ecore!EAttribute (
-        name       <- s.name,
+        name <- if thisModule.renameMap->includesKey(s.name)
+                then thisModule.renameMap->get(s.name)
+                else s.name endif,
         eType      <- s.eType,
         lowerBound <- s.lowerBound,
         upperBound <- s.upperBound,
@@ -48,8 +67,11 @@ rule CopyEAttribute {
     )
 }
 
-rule CopyEReference {
-    from s : Ecore!EReference
+rule MixedEReference {
+    from s : Ecore!EReference (
+        not thisModule.refsToRemove->includes(s.name)
+        and not thisModule.classesToRemove->includes(s.eType.name)
+    )
     to   t : Ecore!EReference (
         name        <- s.name,
         eType       <- s.eType,

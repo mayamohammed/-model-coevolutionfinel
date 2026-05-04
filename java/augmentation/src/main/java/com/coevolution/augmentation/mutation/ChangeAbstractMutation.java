@@ -27,3 +27,5 @@ public class ChangeAbstractMutation implements MutationOperator {
         return MutationResult.failure("No class found");
     }
 }
+
+

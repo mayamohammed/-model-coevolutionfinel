@@ -78,7 +78,7 @@ public class FeatureExtractor {
 
             } catch (Exception e) {
                 System.err.println("  [WARN] manifest illisible : "
-                        + pairDir.getName() + " → " + e.getMessage());
+                        + pairDir.getName() + " â†’ " + e.getMessage());
                 label = "UNKNOWN";
             }
         }
@@ -86,3 +86,5 @@ public class FeatureExtractor {
         return new FeatureVector(pairDir.getName(), values, label);
     }
 }
+
+

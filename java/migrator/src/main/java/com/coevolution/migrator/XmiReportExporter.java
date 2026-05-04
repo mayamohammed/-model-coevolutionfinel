@@ -1,121 +1,90 @@
 package com.coevolution.migrator;
 
-import com.coevolution.migrator.XmiConformanceValidator.ValidationReport;
-import com.coevolution.migrator.XmiConformanceValidator.XmiValidationResult;
-
 import java.io.File;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.nio.file.StandardOpenOption;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 public class XmiReportExporter {
 
-    private final String reportsDirPath;
+    private final String reportsDir;
 
-    public XmiReportExporter(String reportsDirPath) {
-        this.reportsDirPath = reportsDirPath;
-        new File(reportsDirPath).mkdirs();
+    public XmiReportExporter(String reportsDir) {
+        this.reportsDir = reportsDir;
+        new File(reportsDir).mkdirs();
     }
 
-    // ─── Export JSON ────────────────────────────────────────────────────────
-    public String exportJson(XmiMigrationResult migration,
-                             ValidationReport validation) throws Exception {
-
-        String timestamp = LocalDateTime.now()
-            .format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
-
-        File outFile = new File(reportsDirPath, "xmi-report-" + timestamp + ".json");
-
+    public String exportJson(XmiMigrationResult mig,
+                             XmiConformanceValidator.ValidationReport val) {
+        String ts  = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+        File   out = new File(reportsDir, "xmi_report_" + ts + ".json");
         StringBuilder sb = new StringBuilder();
-        sb.append("{\n");
-        sb.append("  \"timestamp\": \"").append(timestamp).append("\",\n");
-
-        // Section migration
-        sb.append("  \"migration\": {\n");
-        sb.append("    \"total\": ").append(migration.total).append(",\n");
-        sb.append("    \"success\": ").append(migration.success).append(",\n");
-        sb.append("    \"failed\": ").append(migration.failed).append(",\n");
-        sb.append("    \"avg_duration_ms\": ").append(migration.avgDurationMs).append(",\n");
-        sb.append("    \"output_dir\": \"")
-          .append(migration.outputDir.replace("\\", "/")).append("\"\n");
-        sb.append("  },\n");
-
-        // Section validation
-        sb.append("  \"validation\": {\n");
-        sb.append("    \"total\": ").append(validation.total).append(",\n");
-        sb.append("    \"valid\": ").append(validation.valid).append(",\n");
-        sb.append("    \"invalid\": ").append(validation.invalid).append(",\n");
-
-        double rate = validation.total > 0
-            ? (validation.valid * 100.0 / validation.total) : 0.0;
-        sb.append(String.format("    \"validity_rate_pct\": %.1f,\n", rate));
-
-        // Détail des fichiers invalides seulement
-        sb.append("    \"invalid_files\": [\n");
-        boolean first = true;
-        for (XmiValidationResult r : validation.results) {
-            if (r.valid) continue;
-            if (!first) sb.append(",\n");
-            first = false;
-            sb.append("      {\n");
-            sb.append("        \"file\": \"").append(r.fileName).append("\",\n");
-            sb.append("        \"errors\": [");
-            sb.append(toJsonArray(r.errors));
-            sb.append("],\n");
-            sb.append("        \"warnings\": [");
-            sb.append(toJsonArray(r.warnings));
-            sb.append("]\n");
-            sb.append("      }");
+        sb.append("{\n  \"migration\": {\n");
+        sb.append("    \"total\": ").append(mig.total).append(",\n");
+        sb.append("    \"success\": ").append(mig.success).append(",\n");
+        sb.append("    \"failed\": ").append(mig.failed).append(",\n");
+        sb.append("    \"avgDurationMs\": ").append(mig.avgDurationMs).append(",\n");
+        sb.append("    \"files\": [\n");
+        for (int i = 0; i < mig.fileResults.size(); i++) {
+            XmiMigrationResult.FileResult fr = mig.fileResults.get(i);
+            sb.append("      { \"input\": \"")
+              .append(esc(new File(fr.inputFile).getName()))
+              .append("\", \"output\": \"")
+              .append(fr.outputFile != null ? esc(new File(fr.outputFile).getName()) : "")
+              .append("\", \"success\": ").append(fr.success)
+              .append(", \"durationMs\": ").append(fr.durationMs);
+            if (fr.errorMessage != null && !fr.errorMessage.isBlank())
+                sb.append(", \"error\": \"").append(esc(fr.errorMessage)).append("\"");
+            sb.append(" }").append(i < mig.fileResults.size()-1 ? "," : "").append("\n");
         }
-        sb.append("\n    ]\n");
-        sb.append("  }\n");
-        sb.append("}\n");
-
-        Files.writeString(outFile.toPath(), sb.toString(), StandardCharsets.UTF_8);
-        System.out.println("✅ Rapport JSON exporté : " + outFile.getAbsolutePath());
-        return outFile.getAbsolutePath();
+        sb.append("    ]\n  },\n");
+        sb.append("  \"validation\": { \"total\": ").append(val.total)
+          .append(", \"valid\": ").append(val.valid)
+          .append(", \"invalid\": ").append(val.invalid).append(" }\n}\n");
+        write(out, sb.toString());
+        System.out.println("[XMI-EXPORT] JSON: " + out.getAbsolutePath());
+        return out.getAbsolutePath();
     }
 
-    // ─── Export CSV ─────────────────────────────────────────────────────────
-    public String exportCsv(XmiMigrationResult migration,
-                            ValidationReport validation) throws Exception {
-
-        String timestamp = LocalDateTime.now()
-            .format(DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss"));
-
-        File outFile = new File(reportsDirPath, "xmi-report-" + timestamp + ".csv");
-
-        StringBuilder sb = new StringBuilder();
-        sb.append("fichier,migre,valide,erreurs,warnings\n");
-
-        for (XmiValidationResult r : validation.results) {
-            sb.append(r.fileName).append(",");
-            sb.append("true,");  // si dans validation → migré avec succès
-            sb.append(r.valid).append(",");
-            sb.append(r.errors.size()).append(",");
-            sb.append(r.warnings.size()).append("\n");
+    public String exportCsv(XmiMigrationResult mig,
+                            XmiConformanceValidator.ValidationReport val) {
+        String ts  = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+        File   out = new File(reportsDir, "xmi_report_" + ts + ".csv");
+        StringBuilder sb = new StringBuilder("file,migrationSuccess,durationMs,valid,errors\n");
+        for (XmiMigrationResult.FileResult fr : mig.fileResults) {
+            String inName  = new File(fr.inputFile).getName();
+            String outName = fr.outputFile != null ? new File(fr.outputFile).getName() : "";
+            String valid = "?", errors = "";
+            for (XmiConformanceValidator.FileValidation fv : val.fileReports) {
+                if (fv.fileName.equals(outName) || fv.fileName.equals(inName)) {
+                    valid  = String.valueOf(fv.valid);
+                    errors = String.join("; ", fv.errors);
+                    break;
+                }
+            }
+            sb.append(csv(inName)).append(",").append(fr.success).append(",")
+              .append(fr.durationMs).append(",").append(valid).append(",")
+              .append(csv(errors)).append("\n");
         }
-
-        // Ligne récap
-        sb.append("\nTOTAL,")
-          .append(migration.total).append(",")
-          .append(validation.valid).append(",")
-          .append(validation.invalid).append(",0\n");
-
-        Files.writeString(outFile.toPath(), sb.toString(), StandardCharsets.UTF_8);
-        System.out.println("✅ Rapport CSV exporté  : " + outFile.getAbsolutePath());
-        return outFile.getAbsolutePath();
+        write(out, sb.toString());
+        System.out.println("[XMI-EXPORT] CSV: " + out.getAbsolutePath());
+        return out.getAbsolutePath();
     }
 
-    // ─── Helper ─────────────────────────────────────────────────────────────
-    private String toJsonArray(java.util.List<String> items) {
-        if (items.isEmpty()) return "";
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < items.size(); i++) {
-            if (i > 0) sb.append(", ");
-            sb.append("\"").append(items.get(i).replace("\"", "'")).append("\"");
-        }
-        return sb.toString();
+    private void write(File f, String c) {
+        try { Files.writeString(f.toPath(), c, StandardCharsets.UTF_8,
+                StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+        } catch (IOException ex) { System.err.println("[EXPORT] " + ex.getMessage()); }
+    }
+    private String esc(String s) {
+        return s==null?"":s.replace("\\","\\\\").replace("\"","\\\"").replace("\n"," ");
+    }
+    private String csv(String s) {
+        if (s==null||s.isBlank()) return "";
+        return (s.contains(",")||s.contains("\""))?"\""+s.replace("\"","\"\"")+"\"":s;
     }
 }
+

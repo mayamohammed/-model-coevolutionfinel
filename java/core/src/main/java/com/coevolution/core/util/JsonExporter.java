@@ -16,7 +16,7 @@ public class JsonExporter {
                  new FileWriter(outputPath)) {
             writer.write(toJson(data, 0));
             System.out.println(
-                "[JsonExporter] â†’ " + outputPath
+                "[JsonExporter] Ã¢â€ â€™ " + outputPath
             );
         } catch (IOException e) {
             throw new RuntimeException(
@@ -68,3 +68,5 @@ public class JsonExporter {
         return "\"" + obj.toString() + "\"";
     }
 }
+
+

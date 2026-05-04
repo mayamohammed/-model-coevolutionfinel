@@ -1,0 +1,8 @@
+fichier,migre,valide,erreurs,warnings
+doctor_instance1_v1.xmi,true,true,0,7
+hospital_instance1_v1.xmi,true,true,0,6
+hospital_instance2_v1.xmi,true,true,0,6
+hospital_instance3_v1.xmi,true,true,0,6
+patient_instance1_v1.xmi,true,true,0,9
+
+TOTAL,5,5,0,0

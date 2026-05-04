@@ -9,22 +9,19 @@ public class MigratorCLI {
 
     public static void main(String[] args) throws Exception {
 
-        // Racine projet (contient le dossier "data")
-        // Utilise des "/" pour éviter les soucis d'échappement de "\"
+
         String projectRoot = "C:/Users/maya mohammed/ecli/model-metamodel-coevolution5";
 
         String transDir = projectRoot + "/data/transformations";
         String xmiV1Dir = projectRoot + "/data/xmi-v1";
         String xmiV2Dir = projectRoot + "/data/xmi-v2";
 
-        // Adapte si tes ecore sont ailleurs (sinon mets le bon chemin ici)
         String v1Ecore = projectRoot + "/data/ecore/university_complex_v1.ecore";
         String v2Ecore = projectRoot + "/data/ecore/university_complex_v2.ecore";
 
         new File(transDir).mkdirs();
         new File(xmiV2Dir).mkdirs();
 
-        // Mets tes deltas ici (exemples)
         List<String> deltas = new ArrayList<>();
         deltas.add("DELETE ATTRIBUTE Person::name");
         deltas.add("DELETE ATTRIBUTE Person::age");
@@ -61,7 +58,7 @@ public class MigratorCLI {
 
         File[] xmiFiles = new File(xmiV1Dir).listFiles((d, n) -> n.toLowerCase().endsWith(".xmi"));
         if (xmiFiles == null || xmiFiles.length == 0) {
-            System.err.println("[CLI] Aucun .xmi trouvé dans " + xmiV1Dir);
+            System.err.println("[CLI] Aucun .xmi trouvÃ© dans " + xmiV1Dir);
             System.exit(2);
         }
 
@@ -73,3 +70,4 @@ public class MigratorCLI {
         System.out.println("[CLI] DONE: success=" + res.success + " failed=" + res.failed + " total=" + res.total);
     }
 }
+

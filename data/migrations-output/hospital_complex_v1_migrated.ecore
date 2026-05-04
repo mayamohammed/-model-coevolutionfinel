@@ -15,11 +15,8 @@
   </eClassifiers>
 
   <eClassifiers xsi:type="ecore:EClass" name="Doctor">
-    <eStructuralFeatures xsi:type="ecore:EAttribute"
-        name="fullName"
-        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute"
-        name="specialty"
+<eStructuralFeatures xsi:type="ecore:EAttribute"
+        name="speciality"
         eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
       <eStructuralFeatures xsi:type="ecore:EAttribute"
         name="licenseNumber"
@@ -43,5 +40,17 @@
   </eClassifiers>
 
 
-  <!-- ATL Migration Applied | label= | ATL=hospital_complex_20260429.atl | actions=7 -->
+  <eClassifiers xsi:type="ecore:EClass" name="Person" abstract="true">
+    <eStructuralFeatures xsi:type="ecore:EAttribute"
+        name="fullName"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+  </eClassifiers>
+
+  <eClassifiers xsi:type="ecore:EClass" name="Room">
+    <eStructuralFeatures xsi:type="ecore:EAttribute"
+        name="number"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+  </eClassifiers>
+
+  <!-- ATL Migration Applied | label=MIXED | ATL=hospital_complex_20260503.atl | actions=10 -->
 </ecore:EPackage>

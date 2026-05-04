@@ -26,3 +26,5 @@ public class RemoveEClassMutation implements MutationOperator {
                 pkg.getName(), name, null, "Removed EClass " + name);
     }
 }
+
+

@@ -1,0 +1,11 @@
+{
+  "migration": {
+    "total": 5,
+    "success": 5,
+    "failed": 0,
+    "avgDurationMs": 0,
+    "files": [
+    ]
+  },
+  "validation": { "total": 5, "valid": 0, "invalid": 5 }
+}

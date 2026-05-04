@@ -10,7 +10,6 @@ import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +20,6 @@ public class TransformationGenerator {
     private final String transformationsDir;
 
     private static final Map<String, String> LABEL_TO_ATL = new LinkedHashMap<>();
-
     static {
         LABEL_TO_ATL.put("ECLASS_ADDED",                    "add_class_migration.atl");
         LABEL_TO_ATL.put("ECLASS_REMOVED",                  "remove_class_migration.atl");
@@ -71,16 +69,21 @@ public class TransformationGenerator {
         String atlDate    = new java.text.SimpleDateFormat("yyyyMMdd").format(new java.util.Date());
         String atlFileName = v1BaseName + "_" + atlDate + ".atl";
 
-        File   atlFile   = new File(dir, atlFileName);
+        File   atlFile    = new File(dir, atlFileName);
         String moduleName = atlFileName.replace(".atl", "");
 
-        // ── FIX #1 : extraire le nsPrefix de H1 et H2 pour l'en-tête ATL ──
         String h1Alias = extractNsPrefix(sourceModelPath);
         String h2Alias = extractNsPrefix(targetModelPath);
         if (h1Alias == null || h1Alias.isBlank()) h1Alias = "H1";
         if (h2Alias == null || h2Alias.isBlank()) h2Alias = "H2";
 
         String v2NsUri = extractNsUri(targetModelPath);
+        if (v2NsUri == null || v2NsUri.isBlank()) {
+            String base = new File(targetModelPath).getName()
+                    .replace(".ecore", "").replaceAll("_v[0-9]+$", "");
+            v2NsUri = "http://example.org/" + base + "/v2";
+            System.out.println("[TG] extractNsUri fallback = " + v2NsUri);
+        }
 
         String atlContent = buildAtl(predictionLabel, moduleName, info,
                                      sourceModelPath, targetModelPath,
@@ -123,7 +126,6 @@ public class TransformationGenerator {
         plan.setConfidence(confidence);
         plan.setTimestamp(System.currentTimeMillis());
         plan.setV2NsUri(v2NsUri);
-        // ── FIX #2 : stocker les chemins absolus des métamodèles ──
         plan.setSourceMetamodelPath(new File(sourceModelPath).getAbsolutePath());
         plan.setTargetMetamodelPath(new File(targetModelPath).getAbsolutePath());
         plan.setSourceAlias(h1Alias);
@@ -140,8 +142,12 @@ public class TransformationGenerator {
             plan.addAction("DELETE ATTRIBUTE " + removedAttr);
         for (String removedRef : info.removedRefs)
             plan.addAction("DELETE REFERENCE " + removedRef);
+        for (String addedClass : info.addedClasses)
+            plan.addAction("ADD CLASS " + addedClass);
         for (String addedAttr : info.addedAttrs)
             plan.addAction("ADD ATTRIBUTE " + addedAttr);
+        for (String addedRef : info.addedRefs)
+            plan.addAction("ADD REFERENCE " + addedRef);
         for (Map.Entry<String, String> e : info.renames.entrySet())
             plan.addAction("RENAME ATTRIBUTE " + e.getKey() + " -> " + e.getValue());
 
@@ -186,12 +192,10 @@ public class TransformationGenerator {
         return "";
     }
 
-    // ── FIX #3 : buildAtl accepte maintenant h1Alias et h2Alias ──
     private String buildAtl(String label, String mod, DeltaInfo info,
                              String srcPath, String tgtPath,
                              String v2NsUri, String h1Alias, String h2Alias) {
         StringBuilder sb = new StringBuilder();
-
         sb.append("-- ============================================================\n");
         sb.append("-- ").append(mod).append(".atl\n");
         sb.append("-- Label  : ").append(label).append("\n");
@@ -208,35 +212,33 @@ public class TransformationGenerator {
         sb.append("-- V2 nsURI  : ").append(v2NsUri).append("\n");
         sb.append("-- ============================================================\n");
         sb.append("module ").append(mod).append(";\n");
-        // ── FIX PRINCIPAL : H1 -> H2 au lieu de Ecore -> Ecore ──
         sb.append("create OUT : ").append(h2Alias)
           .append(" from IN : ").append(h1Alias).append(";\n\n");
 
         switch (label) {
-            case "ECLASS_ADDED":            buildAddClass(sb, info, h1Alias, h2Alias);       break;
-            case "ECLASS_REMOVED":          buildRemoveClass(sb, info, h1Alias, h2Alias);    break;
-            case "EATTRIBUTE_ADDED":        buildAddAttr(sb, info, h1Alias, h2Alias);        break;
-            case "EATTRIBUTE_REMOVED":      buildRemoveAttr(sb, info, h1Alias, h2Alias);     break;
-            case "EATTRIBUTE_TYPE_CHANGED": buildChangeType(sb, info, h1Alias, h2Alias);     break;
-            case "EREFERENCE_ADDED":        buildAddRef(sb, info, h1Alias, h2Alias);         break;
-            case "EREFERENCE_REMOVED":      buildRemoveRef(sb, info, h1Alias, h2Alias);      break;
+            case "ECLASS_ADDED":                    buildAddClass(sb, info, h1Alias, h2Alias);     break;
+            case "ECLASS_REMOVED":                  buildRemoveClass(sb, info, h1Alias, h2Alias);  break;
+            case "EATTRIBUTE_ADDED":                buildAddAttr(sb, info, h1Alias, h2Alias);      break;
+            case "EATTRIBUTE_REMOVED":              buildRemoveAttr(sb, info, h1Alias, h2Alias);   break;
+            case "EATTRIBUTE_TYPE_CHANGED":         buildChangeType(sb, info, h1Alias, h2Alias);   break;
+            case "EREFERENCE_ADDED":                buildAddRef(sb, info, h1Alias, h2Alias);       break;
+            case "EREFERENCE_REMOVED":              buildRemoveRef(sb, info, h1Alias, h2Alias);    break;
             case "EREFERENCE_MULTIPLICITY_CHANGED": buildMultiplicity(sb, info, h1Alias, h2Alias); break;
             case "EREFERENCE_CONTAINMENT_CHANGED":  buildContainment(sb, info, h1Alias, h2Alias);  break;
-            case "ECLASS_ABSTRACT_CHANGED": buildAbstract(sb, info, h1Alias, h2Alias);       break;
-            case "ECLASS_SUPERTYPE_ADDED":  buildSupertype(sb, info, h1Alias, h2Alias);      break;
-            case "MIXED":                   buildMixed(sb, info, h1Alias, h2Alias);          break;
-            default:                        buildIdentity(sb, h1Alias, h2Alias);             break;
+            case "ECLASS_ABSTRACT_CHANGED":         buildAbstract(sb, info, h1Alias, h2Alias);     break;
+            case "ECLASS_SUPERTYPE_ADDED":          buildSupertype(sb, info, h1Alias, h2Alias);    break;
+            case "MIXED":                           buildMixed(sb, info, h1Alias, h2Alias);        break;
+            default:                                buildIdentity(sb, h1Alias, h2Alias);           break;
         }
-
         return sb.toString();
     }
 
-    // ── Toutes les méthodes build* utilisent maintenant mm1/mm2 ──
-
     private void buildAddClass(StringBuilder sb, DeltaInfo info, String mm1, String mm2) {
         sb.append("-- Classes added: ").append(info.addedClasses).append("\n\n");
-        copyPackage(sb, false, mm1, mm2); copyClass(sb, mm1, mm2);
-        copyAttr(sb, mm1, mm2); copyRef(sb, mm1, mm2);
+        copyPackage(sb, false, mm1, mm2);
+        copyClass(sb, mm1, mm2);
+        copyAttr(sb, mm1, mm2);
+        copyRef(sb, mm1, mm2);
     }
 
     private void buildRemoveClass(StringBuilder sb, DeltaInfo info, String mm1, String mm2) {
@@ -254,19 +256,22 @@ public class TransformationGenerator {
         sb.append("            ->select(st | not thisModule.classesToRemove->includes(st.name)),\n");
         sb.append("        eStructuralFeatures <- s.eStructuralFeatures\n");
         sb.append("    )\n}\n\n");
-        copyAttr(sb, mm1, mm2); copyRef(sb, mm1, mm2);
+        copyAttr(sb, mm1, mm2);
+        copyRef(sb, mm1, mm2);
     }
 
     private void buildAddAttr(StringBuilder sb, DeltaInfo info, String mm1, String mm2) {
         sb.append("-- Attributes added: ").append(info.addedAttrs).append("\n\n");
-        copyPackage(sb, false, mm1, mm2); copyClass(sb, mm1, mm2);
-        copyAttr(sb, mm1, mm2); copyRef(sb, mm1, mm2);
+        copyPackage(sb, false, mm1, mm2);
+        copyClass(sb, mm1, mm2);
+        copyAttr(sb, mm1, mm2);
+        copyRef(sb, mm1, mm2);
     }
 
     private void buildRemoveAttr(StringBuilder sb, DeltaInfo info, String mm1, String mm2) {
         sb.append("helper def : attrsToRemove : Set(String) = ")
           .append(toSet(info.removedAttrs)).append(";\n\n");
-        copyPackage(sb, false, mm1, mm2);
+        copyPackage(sb, false, mm1, mm2);   // â† AJOUTÃ‰
         sb.append("rule CopyEClass {\n");
         sb.append("    from s : ").append(mm1).append("!EClass\n");
         sb.append("    to   t : ").append(mm2).append("!EClass (\n");
@@ -277,19 +282,24 @@ public class TransformationGenerator {
         sb.append("            ->reject(f | f.oclIsKindOf(").append(mm1).append("!EAttribute)\n");
         sb.append("                     and thisModule.attrsToRemove->includes(f.name))\n");
         sb.append("    )\n}\n\n");
-        copyAttr(sb, mm1, mm2); copyRef(sb, mm1, mm2);
+        copyAttr(sb, mm1, mm2);
+        copyRef(sb, mm1, mm2);
     }
 
     private void buildChangeType(StringBuilder sb, DeltaInfo info, String mm1, String mm2) {
         sb.append("-- Type changes: ").append(info.typeChanges).append("\n\n");
-        copyPackage(sb, false, mm1, mm2); copyClass(sb, mm1, mm2);
-        copyAttr(sb, mm1, mm2); copyRef(sb, mm1, mm2);
+        copyPackage(sb, false, mm1, mm2);
+        copyClass(sb, mm1, mm2);
+        copyAttr(sb, mm1, mm2);
+        copyRef(sb, mm1, mm2);
     }
 
     private void buildAddRef(StringBuilder sb, DeltaInfo info, String mm1, String mm2) {
         sb.append("-- References added: ").append(info.addedRefs).append("\n\n");
-        copyPackage(sb, false, mm1, mm2); copyClass(sb, mm1, mm2);
-        copyAttr(sb, mm1, mm2); copyRef(sb, mm1, mm2);
+        copyPackage(sb, false, mm1, mm2);
+        copyClass(sb, mm1, mm2);
+        copyAttr(sb, mm1, mm2);
+        copyRef(sb, mm1, mm2);
     }
 
     private void buildRemoveRef(StringBuilder sb, DeltaInfo info, String mm1, String mm2) {
@@ -306,12 +316,15 @@ public class TransformationGenerator {
         sb.append("            ->reject(f | f.oclIsKindOf(").append(mm1).append("!EReference)\n");
         sb.append("                     and thisModule.refsToRemove->includes(f.name))\n");
         sb.append("    )\n}\n\n");
-        copyAttr(sb, mm1, mm2); copyRef(sb, mm1, mm2);
+        copyAttr(sb, mm1, mm2);
+        copyRef(sb, mm1, mm2);
     }
 
     private void buildMultiplicity(StringBuilder sb, DeltaInfo info, String mm1, String mm2) {
         sb.append("-- Multiplicity changes: ").append(info.multiplicityChanges).append("\n\n");
-        copyPackage(sb, false, mm1, mm2); copyClass(sb, mm1, mm2); copyAttr(sb, mm1, mm2);
+        copyPackage(sb, false, mm1, mm2);
+        copyClass(sb, mm1, mm2);
+        copyAttr(sb, mm1, mm2);
         sb.append("rule CopyEReference {\n");
         sb.append("    from s : ").append(mm1).append("!EReference\n");
         sb.append("    to   t : ").append(mm2).append("!EReference (\n");
@@ -325,7 +338,9 @@ public class TransformationGenerator {
 
     private void buildContainment(StringBuilder sb, DeltaInfo info, String mm1, String mm2) {
         sb.append("-- Containment changes: ").append(info.containmentChanges).append("\n\n");
-        copyPackage(sb, false, mm1, mm2); copyClass(sb, mm1, mm2); copyAttr(sb, mm1, mm2);
+        copyPackage(sb, false, mm1, mm2);
+        copyClass(sb, mm1, mm2);
+        copyAttr(sb, mm1, mm2);
         sb.append("rule UpdateContainment {\n");
         sb.append("    from s : ").append(mm1).append("!EReference\n");
         sb.append("    to   t : ").append(mm2).append("!EReference (\n");
@@ -343,18 +358,21 @@ public class TransformationGenerator {
         sb.append("rule UpdateAbstract {\n");
         sb.append("    from s : ").append(mm1).append("!EClass\n");
         sb.append("    to   t : ").append(mm2).append("!EClass (\n");
-        sb.append("        name     <- s.name,\n");
-        sb.append("        abstract <- not s.abstract,\n");
-        sb.append("        eSuperTypes <- s.eSuperTypes,\n");
+        sb.append("        name                <- s.name,\n");
+        sb.append("        abstract            <- not s.abstract,\n");
+        sb.append("        eSuperTypes         <- s.eSuperTypes,\n");
         sb.append("        eStructuralFeatures <- s.eStructuralFeatures\n");
         sb.append("    )\n}\n\n");
-        copyAttr(sb, mm1, mm2); copyRef(sb, mm1, mm2);
+        copyAttr(sb, mm1, mm2);
+        copyRef(sb, mm1, mm2);
     }
 
     private void buildSupertype(StringBuilder sb, DeltaInfo info, String mm1, String mm2) {
         sb.append("-- Supertype changes: ").append(info.supertypeChanges).append("\n\n");
-        copyPackage(sb, false, mm1, mm2); copyClass(sb, mm1, mm2);
-        copyAttr(sb, mm1, mm2); copyRef(sb, mm1, mm2);
+        copyPackage(sb, false, mm1, mm2);
+        copyClass(sb, mm1, mm2);
+        copyAttr(sb, mm1, mm2);
+        copyRef(sb, mm1, mm2);
     }
 
     private void buildMixed(StringBuilder sb, DeltaInfo info, String mm1, String mm2) {
@@ -375,7 +393,6 @@ public class TransformationGenerator {
         sb.append("        nsPrefix     <- s.nsPrefix,\n");
         sb.append("        eClassifiers <- s.eClassifiers\n");
         sb.append("            ->select(c | not thisModule.classesToRemove->includes(c.name))\n");
-        sb.append("            ->collect(c | thisModule.resolveTemp(c, 't'))\n");
         sb.append("    )\n}\n\n");
 
         sb.append("rule MixedEClass {\n");
@@ -392,7 +409,6 @@ public class TransformationGenerator {
         sb.append("                          and thisModule.attrsToRemove->includes(f.name))\n");
         sb.append("                      or (f.oclIsKindOf(").append(mm1).append("!EReference)\n");
         sb.append("                          and thisModule.refsToRemove->includes(f.name)))\n");
-        sb.append("            ->collect(f | thisModule.resolveTemp(f, 't'))\n");
         sb.append("    )\n}\n\n");
 
         sb.append("rule MixedEAttribute {\n");
@@ -425,8 +441,10 @@ public class TransformationGenerator {
     }
 
     private void buildIdentity(StringBuilder sb, String mm1, String mm2) {
-        copyPackage(sb, false, mm1, mm2); copyClass(sb, mm1, mm2);
-        copyAttr(sb, mm1, mm2); copyRef(sb, mm1, mm2);
+        copyPackage(sb, false, mm1, mm2);
+        copyClass(sb, mm1, mm2);
+        copyAttr(sb, mm1, mm2);
+        copyRef(sb, mm1, mm2);
     }
 
     private void copyPackage(StringBuilder sb, boolean filtered, String mm1, String mm2) {
@@ -591,43 +609,40 @@ public class TransformationGenerator {
         private long   timestamp;
         private String v2NsUri = "";
         private List<String> actions = new ArrayList<>();
-
-        // ── FIX #2 : nouveaux champs pour EMFTVM ──
         private String sourceMetamodelPath = "";
         private String targetMetamodelPath = "";
         private String sourceAlias = "H1";
         private String targetAlias = "H2";
 
-        public String getSourceModel()           { return sourceModel; }
-        public void   setSourceModel(String v)   { sourceModel = v; }
-        public String getTargetModel()           { return targetModel; }
-        public void   setTargetModel(String v)   { targetModel = v; }
-        public String getOutputModel()           { return outputModel; }
-        public void   setOutputModel(String v)   { outputModel = v; }
-        public String getAtlFile()               { return atlFile; }
-        public void   setAtlFile(String v)       { atlFile = v; }
-        public String getAtlPath()               { return atlPath; }
-        public void   setAtlPath(String v)       { atlPath = v; }
-        public String getPredictionLabel()       { return predictionLabel; }
-        public void   setPredictionLabel(String v) { predictionLabel = v; }
-        public double getConfidence()            { return confidence; }
-        public void   setConfidence(double v)    { confidence = v; }
-        public long   getTimestamp()             { return timestamp; }
-        public void   setTimestamp(long v)       { timestamp = v; }
-        public String getV2NsUri()               { return v2NsUri; }
-        public void   setV2NsUri(String v)       { v2NsUri = v; }
-        public List<String> getActions()         { return actions; }
-        public void   setActions(List<String> v) { actions = v; }
-        public void   addAction(String a)        { actions.add(a); }
-
-        public String getSourceMetamodelPath()           { return sourceMetamodelPath; }
-        public void   setSourceMetamodelPath(String v)   { sourceMetamodelPath = v; }
-        public String getTargetMetamodelPath()           { return targetMetamodelPath; }
-        public void   setTargetMetamodelPath(String v)   { targetMetamodelPath = v; }
-        public String getSourceAlias()                   { return sourceAlias; }
-        public void   setSourceAlias(String v)           { sourceAlias = v; }
-        public String getTargetAlias()                   { return targetAlias; }
-        public void   setTargetAlias(String v)           { targetAlias = v; }
+        public String getSourceModel()                 { return sourceModel; }
+        public void   setSourceModel(String v)         { sourceModel = v; }
+        public String getTargetModel()                 { return targetModel; }
+        public void   setTargetModel(String v)         { targetModel = v; }
+        public String getOutputModel()                 { return outputModel; }
+        public void   setOutputModel(String v)         { outputModel = v; }
+        public String getAtlFile()                     { return atlFile; }
+        public void   setAtlFile(String v)             { atlFile = v; }
+        public String getAtlPath()                     { return atlPath; }
+        public void   setAtlPath(String v)             { atlPath = v; }
+        public String getPredictionLabel()             { return predictionLabel; }
+        public void   setPredictionLabel(String v)     { predictionLabel = v; }
+        public double getConfidence()                  { return confidence; }
+        public void   setConfidence(double v)          { confidence = v; }
+        public long   getTimestamp()                   { return timestamp; }
+        public void   setTimestamp(long v)             { timestamp = v; }
+        public String getV2NsUri()                     { return v2NsUri; }
+        public void   setV2NsUri(String v)             { v2NsUri = v; }
+        public List<String> getActions()               { return actions; }
+        public void   setActions(List<String> v)       { actions = v; }
+        public void   addAction(String a)              { actions.add(a); }
+        public String getSourceMetamodelPath()         { return sourceMetamodelPath; }
+        public void   setSourceMetamodelPath(String v) { sourceMetamodelPath = v; }
+        public String getTargetMetamodelPath()         { return targetMetamodelPath; }
+        public void   setTargetMetamodelPath(String v) { targetMetamodelPath = v; }
+        public String getSourceAlias()                 { return sourceAlias; }
+        public void   setSourceAlias(String v)         { sourceAlias = v; }
+        public String getTargetAlias()                 { return targetAlias; }
+        public void   setTargetAlias(String v)         { targetAlias = v; }
 
         @Override
         public String toString() {
@@ -639,3 +654,4 @@ public class TransformationGenerator {
         }
     }
 }
+

@@ -56,7 +56,7 @@ public class ModelValidator {
         boolean isValid = errors.isEmpty();
         System.out.println(
             "[ModelValidator] "
-            + (isValid ? "âœ… VALID" : "âŒ INVALID")
+            + (isValid ? "Ã¢Å“â€¦ VALID" : "Ã¢ÂÅ’ INVALID")
             + " errors=" + errors.size()
         );
         return new ValidationResult(
@@ -93,3 +93,5 @@ public class ModelValidator {
         return validate(resource, ePackage).isValid();
     }
 }
+
+

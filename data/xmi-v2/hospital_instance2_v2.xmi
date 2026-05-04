@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<hospital:Hospital xmlns:hospital="http://example.org/hospital" xmlns:xmi="http://www.omg.org/XMI" name="Clinique du Nord" xmi:version="2.0">
+    
+  <patients email="" fullName="Marc Leroy"/>
+    
+  <patients email="" fullName="Emma Petit"/>
+    
+  <doctors licenseNumber="" speciality="Pédiatrie"/>
+    
+  <doctors licenseNumber="" speciality="Chirurgie"/>
+    
+  <doctors licenseNumber="" speciality="Urgences"/>
+  
+</hospital:Hospital>

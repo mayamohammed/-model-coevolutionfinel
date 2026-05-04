@@ -1,0 +1,16 @@
+{
+  "migration": {
+    "total": 5,
+    "success": 5,
+    "failed": 0,
+    "avgDurationMs": 0,
+    "files": [
+      { "input": "doctor_instance1_v1.xmi", "output": "doctor_instance1_v1_v2.xmi", "success": true, "durationMs": 159 },
+      { "input": "hospital_instance1_v1.xmi", "output": "hospital_instance1_v1_v2.xmi", "success": true, "durationMs": 14 },
+      { "input": "hospital_instance2_v1.xmi", "output": "hospital_instance2_v1_v2.xmi", "success": true, "durationMs": 10 },
+      { "input": "hospital_instance3_v1.xmi", "output": "hospital_instance3_v1_v2.xmi", "success": true, "durationMs": 8 },
+      { "input": "patient_instance1_v1.xmi", "output": "patient_instance1_v1_v2.xmi", "success": true, "durationMs": 11 }
+    ]
+  },
+  "validation": { "total": 10, "valid": 0, "invalid": 10 }
+}

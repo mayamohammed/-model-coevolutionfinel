@@ -1,0 +1,6 @@
+file,migrationSuccess,durationMs,valid,errors
+doctor_instance1_v1.xmi,true,196,false,nsURI mismatch: expected http://example.org/hospital/v2
+hospital_instance1_v1.xmi,true,19,false,nsURI mismatch: expected http://example.org/hospital/v2
+hospital_instance2_v1.xmi,true,13,false,nsURI mismatch: expected http://example.org/hospital/v2
+hospital_instance3_v1.xmi,true,17,false,nsURI mismatch: expected http://example.org/hospital/v2
+patient_instance1_v1.xmi,true,13,false,nsURI mismatch: expected http://example.org/hospital/v2

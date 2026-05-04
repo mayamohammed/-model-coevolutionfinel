@@ -1,0 +1,31 @@
+{
+  "report_type": "migration_s7",
+  "date": "2026-05-03 14:42:45",
+  "semaine": 7,
+  "summary": {
+    "total":   1,
+    "success": 1,
+    "failed":  0,
+    "valid":   1,
+    "success_rate_pct": 100.00,
+    "validation_rate_pct": 100.00
+  },
+  "label_distribution": {
+    "MIXED": 1
+  },
+  "details": [
+    {
+      "index": 0,
+      "source":     "hospital_complex_v1.ecore",
+      "atl_file":   "hospital_complex_20260503.atl",
+      "label":      "MIXED",
+      "confidence": 0.0000,
+      "success":    true,
+      "duration_ms":24,
+      "lines_in":   45,
+      "lines_out":  56,
+      "valid":      true,
+      "warnings":   0
+    }
+  ]
+}

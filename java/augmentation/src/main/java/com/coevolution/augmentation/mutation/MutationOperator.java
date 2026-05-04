@@ -7,3 +7,5 @@ public interface MutationOperator {
     boolean canApply(EPackage pkg);
     MutationResult apply(EPackage pkg);
 }
+
+

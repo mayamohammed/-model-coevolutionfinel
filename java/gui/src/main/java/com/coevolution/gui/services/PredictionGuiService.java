@@ -26,3 +26,4 @@ public class PredictionGuiService {
         return client.getModelInfo();
     }
 }
+

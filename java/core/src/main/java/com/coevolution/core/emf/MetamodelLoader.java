@@ -56,7 +56,7 @@ public class MetamodelLoader {
         } catch (Exception e) {
             throw new RuntimeException(
                 "Failed to load : " + filePath
-                + " â†’ " + e.getMessage(), e
+                + " Ã¢â€ â€™ " + e.getMessage(), e
             );
         }
     }
@@ -106,3 +106,5 @@ public class MetamodelLoader {
         }
     }
 }
+
+

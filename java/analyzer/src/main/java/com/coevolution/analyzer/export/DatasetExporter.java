@@ -31,13 +31,13 @@ public class DatasetExporter {
         
         File[] pairDirs = datasetDir.listFiles(File::isDirectory);
         if (pairDirs == null || pairDirs.length == 0) {
-            System.err.println("   ⚠️  Aucun dossier trouvé dans : "
+            System.err.println("   âš ï¸  Aucun dossier trouvÃ© dans : "
                     + datasetDir.getAbsolutePath());
             return;
         }
 
         System.out.println("[DatasetExporter] " + pairDirs.length
-                + " paires trouvées dans : " + datasetDir.getName());
+                + " paires trouvÃ©es dans : " + datasetDir.getName());
 
         for (File pairDir : pairDirs) {
             if (!pairDir.isDirectory()) continue;
@@ -103,3 +103,5 @@ public class DatasetExporter {
     public int getTotalFailed()   { return totalFailed;   }
     public int getTotalUnknown()  { return totalUnknown;  }
 }
+
+

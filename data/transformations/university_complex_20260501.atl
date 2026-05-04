@@ -1,0 +1,80 @@
+-- ============================================================
+-- university_complex_20260501.atl
+-- Label  : MIXED
+-- Source : university_complex_v1.ecore
+-- Target : university_complex_v2.ecore
+-- Deltas : 31
+--   +classes : [Enrollment | EClass added, Campus | EClass added, Building | EClass added]
+--   -classes : []
+--   +attrs   : [Person::email, Person::birthYear, Student::program, Professor::officeNumber, Course::courseName, Course::courseCode, University::city, University::foundedYear, Enrollment::grade, Enrollment::semester, Campus::campusName, Campus::capacity, Building::buildingName, Building::floors]
+--   -attrs   : [Person::name, Person::age, Person::address, Student::major, Professor::rank, Professor::salary, Department::budget, University::location]
+--   renames  : {Professor::fullName=Person::fullName, Course::title=Professor::title}
+--   +refs    : [enrollments, head, course, buildings]
+--   -refs    : []
+-- V2 nsURI  : http://example.org/university/v2
+-- ============================================================
+module university_complex_20260501;
+create OUT : univ from IN : univ;
+
+helper def : classesToRemove : Set(String)        = Set{};
+helper def : attrsToRemove   : Set(String)        = Set{'name', 'age', 'address', 'major', 'rank', 'salary', 'budget', 'location'};
+helper def : refsToRemove    : Set(String)        = Set{};
+helper def : renameMap       : Map(String,String) = Map{'fullName' -> 'fullName', 'title' -> 'title'};
+
+rule MixedEPackage {
+    from s : univ!EPackage
+    to   t : univ!EPackage (
+        name         <- s.name,
+        nsURI        <- s.nsURI,
+        nsPrefix     <- s.nsPrefix,
+        eClassifiers <- s.eClassifiers
+            ->select(c | not thisModule.classesToRemove->includes(c.name))
+    )
+}
+
+rule MixedEClass {
+    from s : univ!EClass (
+        not thisModule.classesToRemove->includes(s.name)
+    )
+    to   t : univ!EClass (
+        name        <- s.name,
+        abstract    <- s.abstract,
+        eSuperTypes <- s.eSuperTypes
+            ->select(st | not thisModule.classesToRemove->includes(st.name)),
+        eStructuralFeatures <- s.eStructuralFeatures
+            ->reject(f | (f.oclIsKindOf(univ!EAttribute)
+                          and thisModule.attrsToRemove->includes(f.name))
+                      or (f.oclIsKindOf(univ!EReference)
+                          and thisModule.refsToRemove->includes(f.name)))
+    )
+}
+
+rule MixedEAttribute {
+    from s : univ!EAttribute (
+        not thisModule.attrsToRemove->includes(s.name)
+    )
+    to   t : univ!EAttribute (
+        name <- if thisModule.renameMap->includesKey(s.name)
+                then thisModule.renameMap->get(s.name)
+                else s.name endif,
+        eType      <- s.eType,
+        lowerBound <- s.lowerBound,
+        upperBound <- s.upperBound,
+        changeable <- s.changeable,
+        derived    <- s.derived
+    )
+}
+
+rule MixedEReference {
+    from s : univ!EReference (
+        not thisModule.refsToRemove->includes(s.name)
+        and not thisModule.classesToRemove->includes(s.eType.name)
+    )
+    to   t : univ!EReference (
+        name        <- s.name,
+        eType       <- s.eType,
+        lowerBound  <- s.lowerBound,
+        upperBound  <- s.upperBound,
+        containment <- s.containment
+    )
+}

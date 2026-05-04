@@ -1,0 +1,6 @@
+file,migrationSuccess,durationMs,valid,errors
+doctor_instance1_v1.xmi,true,20,true,
+hospital_instance1_v1.xmi,true,15,true,
+hospital_instance2_v1.xmi,true,13,true,
+hospital_instance3_v1.xmi,true,10,true,
+patient_instance1_v1.xmi,true,7,true,

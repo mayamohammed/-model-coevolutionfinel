@@ -42,13 +42,13 @@ public class ImpactAnalysisEngine {
             summary = "Changements mineurs - migration simple";
         } else if (score <= 15) {
             level = ImpactLevel.MEDIUM;
-            summary = "Changements moderÃ©s - migration assistÃ©e recommandÃ©e";
+            summary = "Changements moderÃƒÂ©s - migration assistÃƒÂ©e recommandÃƒÂ©e";
         } else if (score <= 30) {
             level = ImpactLevel.HIGH;
             summary = "Changements importants - transformation ATL requise";
         } else {
             level = ImpactLevel.CRITICAL;
-            summary = "Changements critiques - migration manuelle nÃ©cessaire";
+            summary = "Changements critiques - migration manuelle nÃƒÂ©cessaire";
         }
 
         return new ImpactReport(level, score, summary);
@@ -62,4 +62,6 @@ public class ImpactAnalysisEngine {
         System.out.println("  " + engine.analyze(fv));
     }
 }
+
+
 

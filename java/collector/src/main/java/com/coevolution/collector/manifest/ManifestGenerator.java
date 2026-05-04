@@ -87,3 +87,4 @@ public class ManifestGenerator {
         return hex.toString();
     }
 }
+

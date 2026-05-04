@@ -18,3 +18,4 @@ public class DiffDelta {
     public String getElement()         { return element; }
     public String getDetails()         { return details; }
 }
+

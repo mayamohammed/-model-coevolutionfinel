@@ -75,3 +75,4 @@ public class EcoreDiff {
         return n;
     }
 }
+

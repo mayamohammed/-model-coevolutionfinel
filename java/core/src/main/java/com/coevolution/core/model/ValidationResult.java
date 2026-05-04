@@ -24,7 +24,7 @@ public class ValidationResult {
     public int getWarningCount()      { return warnings.size(); }
 
     public String getSummary() {
-        return (valid ? "âœ… VALID" : "âŒ INVALID")
+        return (valid ? "Ã¢Å“â€¦ VALID" : "Ã¢ÂÅ’ INVALID")
             + " | errors="   + errors.size()
             + " | warnings=" + warnings.size();
     }
@@ -36,12 +36,14 @@ public class ValidationResult {
         sb.append("  valid=").append(valid).append("\n");
         sb.append("  errors=").append(errors.size()).append("\n");
         for (String e : errors)
-            sb.append("    â†’ ").append(e).append("\n");
+            sb.append("    Ã¢â€ â€™ ").append(e).append("\n");
         sb.append("  warnings=")
           .append(warnings.size()).append("\n");
         for (String w : warnings)
-            sb.append("    â†’ ").append(w).append("\n");
+            sb.append("    Ã¢â€ â€™ ").append(w).append("\n");
         sb.append("}");
         return sb.toString();
     }
 }
+
+

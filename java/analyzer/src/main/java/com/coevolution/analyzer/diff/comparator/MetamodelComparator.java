@@ -22,3 +22,4 @@ public class MetamodelComparator {
     }
     public Snapshot snapshot(EPackage pkg) { return new Snapshot(pkg); }
 }
+

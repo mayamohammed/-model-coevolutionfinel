@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<hospital:Hospital xmlns:hospital="http://example.org/hospital" xmlns:xmi="http://www.omg.org/XMI" name="Hôpital Central" xmi:version="2.0">
+    
+  <patients email="" fullName="Alice Martin"/>
+    
+  <patients email="" fullName="Bob Dupont"/>
+    
+  <patients email="" fullName="Clara Nguyen"/>
+    
+  <doctors licenseNumber="" speciality="Cardiologie"/>
+    
+  <doctors licenseNumber="" speciality="Neurologie"/>
+  
+</hospital:Hospital>

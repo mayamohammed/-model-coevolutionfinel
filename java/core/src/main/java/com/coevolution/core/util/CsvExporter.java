@@ -39,7 +39,7 @@ public class CsvExporter {
             System.out.println(
                 "[CsvExporter] "
                 + rows.size()
-                + " rows â†’ " + outputPath
+                + " rows Ã¢â€ â€™ " + outputPath
             );
         } catch (IOException e) {
             throw new RuntimeException(
@@ -48,3 +48,5 @@ public class CsvExporter {
         }
     }
 }
+
+

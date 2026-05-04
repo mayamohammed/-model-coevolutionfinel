@@ -1,0 +1,16 @@
+{
+  "migration": {
+    "total": 5,
+    "success": 5,
+    "failed": 0,
+    "avgDurationMs": 16,
+    "files": [
+      { "input": "department_instance1.xmi", "output": "department_instance1_v2.xmi", "success": true, "durationMs": 25 },
+      { "input": "person_instance1.xmi", "output": "person_instance1_v2.xmi", "success": true, "durationMs": 5 },
+      { "input": "university_instance1.xmi", "output": "university_instance1_v2.xmi", "success": true, "durationMs": 16 },
+      { "input": "university_instance2.xmi", "output": "university_instance2_v2.xmi", "success": true, "durationMs": 18 },
+      { "input": "university_instance3.xmi", "output": "university_instance3_v2.xmi", "success": true, "durationMs": 18 }
+    ]
+  },
+  "validation": { "total": 5, "valid": 5, "invalid": 0 }
+}

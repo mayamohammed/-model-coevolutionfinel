@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<hospital:Hospital xmlns:hospital="http://example.org/hospital" xmlns:xmi="http://www.omg.org/XMI" name="Polyclinique Sud" xmi:version="2.0">
+    
+  <patients email="" fullName="Nadia Hamidi"/>
+    
+  <patients email="" fullName="Pierre Blanc"/>
+    
+  <patients email="" fullName="Sara Kone"/>
+    
+  <patients email="" fullName="Yacine Oufkir"/>
+    
+  <doctors licenseNumber="" speciality="Oncologie"/>
+  
+</hospital:Hospital>

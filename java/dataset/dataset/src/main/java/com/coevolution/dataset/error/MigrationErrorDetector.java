@@ -111,3 +111,4 @@ public class MigrationErrorDetector {
         return errors.stream().anyMatch(e -> "HIGH".equals(e.getSeverity()));
     }
 }
+

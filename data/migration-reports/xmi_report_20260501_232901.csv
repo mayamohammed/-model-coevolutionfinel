@@ -1,0 +1,6 @@
+file,migrationSuccess,durationMs,valid,errors
+department_instance1.xmi,true,65,true,
+person_instance1.xmi,true,8,true,
+university_instance1.xmi,true,9,true,
+university_instance2.xmi,true,10,true,
+university_instance3.xmi,true,12,true,

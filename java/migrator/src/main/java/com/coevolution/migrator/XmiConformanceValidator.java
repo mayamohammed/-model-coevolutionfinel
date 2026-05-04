@@ -10,78 +10,59 @@ import java.util.regex.Pattern;
 
 public class XmiConformanceValidator {
 
-    public static class XmiValidationResult {
-        public String       fileName;
-        public boolean      valid;
-        public List<String> errors   = new ArrayList<>();
-        public List<String> warnings = new ArrayList<>();
-    }
-
-    public static class ValidationReport {
-        public int                       total;
-        public int                       valid;
-        public int                       invalid;
-        public List<XmiValidationResult> results = new ArrayList<>();
-    }
-
-    public ValidationReport validateAll(File migratedDir, File m2EcoreFile) throws Exception {
-        List<String> expectedAttrs    = extractExpectedAttributes(m2EcoreFile);
-        List<String> forbiddenClasses = new ArrayList<>();
-
+    public ValidationReport validateAll(File xmiOutputDir, File v2EcoreFile) {
         ValidationReport report = new ValidationReport();
-
-        File[] xmiFiles = migratedDir.listFiles(f -> f.getName().endsWith(".xmi"));
-        if (xmiFiles == null || xmiFiles.length == 0) {
-            System.err.println("[VAL] Aucun XMI dans : " + migratedDir.getAbsolutePath());
-            return report;
-        }
-
-        for (File xmiFile : xmiFiles) {
-            XmiValidationResult r = validateOne(xmiFile, expectedAttrs, forbiddenClasses);
-            report.results.add(r);
+        String expectedNsUri = extractNsUri(v2EcoreFile);
+        System.out.println("[VAL] expectedNsUri = " + expectedNsUri);
+        if (!xmiOutputDir.exists() || !xmiOutputDir.isDirectory()) return report;
+        File[] files = xmiOutputDir.listFiles(
+                f -> f.isFile() && f.getName().toLowerCase().endsWith(".xmi"));
+        if (files == null || files.length == 0) return report;
+        for (File f : files) {
             report.total++;
-            if (r.valid) report.valid++;
-            else         report.invalid++;
-            System.out.println("[VAL] " + (r.valid ? "✅" : "❌") + " " + r.fileName);
+            try {
+                String xml = Files.readString(f.toPath(), StandardCharsets.UTF_8);
+                List<String> errors = new ArrayList<>();
+                if (!expectedNsUri.isBlank() && !xml.contains(expectedNsUri))
+                    errors.add("nsURI mismatch: expected " + expectedNsUri);
+                if (!xml.contains("<") || xml.isBlank())
+                    errors.add("File appears empty or malformed");
+                boolean ok = errors.isEmpty();
+                if (ok) report.valid++; else report.invalid++;
+                report.fileReports.add(new FileValidation(f.getName(), ok, errors));
+                System.out.println("[VAL] " + (ok ? "VALID  " : "INVALID") + ": " + f.getName());
+            } catch (Exception ex) {
+                report.invalid++;
+                report.fileReports.add(new FileValidation(
+                        f.getName(), false, List.of("Read error: " + ex.getMessage())));
+            }
         }
-
+        System.out.printf("[VAL] Done: %d/%d valid%n", report.valid, report.total);
         return report;
     }
 
-    private XmiValidationResult validateOne(File xmiFile,
-                                            List<String> expectedAttrs,
-                                            List<String> forbiddenClasses) throws Exception {
-        XmiValidationResult result = new XmiValidationResult();
-        result.fileName = xmiFile.getName();
-
-        String xml = Files.readString(xmiFile.toPath(), StandardCharsets.UTF_8);
-
-        if (!xml.contains("<")) {
-            result.errors.add("Fichier XML mal formé");
-            result.valid = false;
-            return result;
-        }
-
-        for (String forbidden : forbiddenClasses) {
-            if (xml.contains("<" + forbidden))
-                result.errors.add("Classe supprimée encore présente : " + forbidden);
-        }
-
-        for (String attr : expectedAttrs) {
-            if (!xml.contains(attr + "=") && !xml.contains(attr + " "))
-                result.warnings.add("Attribut attendu non trouvé : " + attr);
-        }
-
-        result.valid = result.errors.isEmpty();
-        return result;
+    private String extractNsUri(File ecoreFile) {
+        if (ecoreFile == null || !ecoreFile.exists()) return "";
+        try {
+            String content = Files.readString(ecoreFile.toPath(), StandardCharsets.UTF_8);
+            Matcher m = Pattern.compile("nsURI\\s*=\\s*\"([^\"]+)\"").matcher(content);
+            if (m.find()) return m.group(1);
+        } catch (Exception ignored) {}
+        return "";
     }
 
-    private List<String> extractExpectedAttributes(File ecoreFile) throws Exception {
-        List<String> attrs = new ArrayList<>();
-        String xml = Files.readString(ecoreFile.toPath(), StandardCharsets.UTF_8);
-        Pattern p = Pattern.compile("eStructuralFeatures[^>]*name=\"([^\"]+)\"");
-        Matcher m = p.matcher(xml);
-        while (m.find()) attrs.add(m.group(1));
-        return attrs;
+    public static class ValidationReport {
+        public int total = 0, valid = 0, invalid = 0;
+        public final List<FileValidation> fileReports = new ArrayList<>();
+    }
+
+    public static class FileValidation {
+        public final String fileName;
+        public final boolean valid;
+        public final List<String> errors;
+        public FileValidation(String f, boolean v, List<String> e) {
+            fileName=f; valid=v; errors=e;
+        }
     }
 }
+

@@ -15,9 +15,8 @@ import java.util.*;
 
 public class XmiGenerator {
 
-    // ─────────────────────────────────────────────────────────
-    //  CONSTANTES
-    // ─────────────────────────────────────────────────────────
+
+
     private static final Random RNG = new Random(42);
 
     private static final String XMI_NS  = "http://www.omg.org/XMI";
@@ -70,9 +69,8 @@ public class XmiGenerator {
         "Alpha","Beta","Gamma","Delta","Epsilon"
     };
 
-    // ═════════════════════════════════════════════════════════
-    //  MODE 1 — MAIN : 250 fichiers hardcodés → data/domains/
-    // ═════════════════════════════════════════════════════════
+
+
     public static void main(String[] args) {
         String base = "data/domains";
 
@@ -98,17 +96,16 @@ public class XmiGenerator {
         System.out.println("==================================");
     }
 
-    // ═════════════════════════════════════════════════════════
-    //  MODE 2 — generate() : appelé automatiquement par
-    //  MainController.onApplyXmiAction() si data/domains vide
-    // ═════════════════════════════════════════════════════════
+
+
+
     public static void generate(String v1EcorePath,
             String v2EcorePath,
             File   outputDir) throws Exception {
 outputDir.mkdirs();
 String base = outputDir.getAbsolutePath();
 
-System.out.println("[XMI-AUTO] Génération automatique → " + base);
+System.out.println("[XMI-AUTO] GÃ©nÃ©ration automatique â†’ " + base);
 System.out.println("[XMI-AUTO] V1 = " + v1EcorePath);
 System.out.println("[XMI-AUTO] V2 = " + v2EcorePath);
 
@@ -120,11 +117,11 @@ generateDomain("ecommerce",  base, perDomain);
 generateDomain("bank",       base, perDomain);
 
 int total = perDomain * 5;
-System.out.println("[XMI-AUTO] Done → " + total + " fichiers générés dans " + base);
+System.out.println("[XMI-AUTO] Done â†’ " + total + " fichiers gÃ©nÃ©rÃ©s dans " + base);
 }
-    // ─────────────────────────────────────────────────────────
-    //  Génération par domaine → directement dans base/
-    // ─────────────────────────────────────────────────────────
+
+
+
     private static void generateDomain(String domain, String base, int count) {
         ensureDir(base);
         for (int i = 1; i <= count; i++) {
@@ -422,3 +419,4 @@ System.out.println("[XMI-AUTO] Done → " + total + " fichiers générés dans "
         }
     }
 }
+

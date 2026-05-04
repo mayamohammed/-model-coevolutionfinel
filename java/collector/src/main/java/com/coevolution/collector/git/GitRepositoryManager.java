@@ -33,8 +33,8 @@ public class GitRepositoryManager {
             })
             .forEach(this::openRepo);
 
-        System.out.println("\nðŸŽ¯ RÃ‰SULTAT FINAL:");
-        System.out.println("   Ecore trouvÃ©s : " + totalEcoreFiles);
+        System.out.println("\nÃ°Å¸Å½Â¯ RÃƒâ€°SULTAT FINAL:");
+        System.out.println("   Ecore trouvÃƒÂ©s : " + totalEcoreFiles);
         System.out.println("   Repos Git     : " + repositories.size());
         System.out.println("====================");
     }
@@ -48,9 +48,9 @@ public class GitRepositoryManager {
             Git git = new Git(repo);
             repositories.add(repo);
             gits.add(git);
-            System.out.println("âœ… " + repo.getDirectory().getParentFile().getName());
+            System.out.println("Ã¢Å“â€¦ " + repo.getDirectory().getParentFile().getName());
         } catch (IOException e) {
-            System.err.println("âŒ Skip " + gitDirPath.getParent() + " â†’ " + e.getMessage());
+            System.err.println("Ã¢ÂÅ’ Skip " + gitDirPath.getParent() + " Ã¢â€ â€™ " + e.getMessage());
         }
     }
 
@@ -90,9 +90,10 @@ public class GitRepositoryManager {
     public void closeAll() {
         gits.forEach(Git::close);
         repositories.forEach(Repository::close);
-        System.out.println("ðŸ”’ FermÃ© " + repositories.size() + " repos");
+        System.out.println("Ã°Å¸â€â€™ FermÃƒÂ© " + repositories.size() + " repos");
         repositories.clear();
         gits.clear();
     }
 }
+
 

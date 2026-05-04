@@ -82,3 +82,4 @@ public class PredictCommand {
         System.out.println("=" .repeat(50));
     }
 }
+

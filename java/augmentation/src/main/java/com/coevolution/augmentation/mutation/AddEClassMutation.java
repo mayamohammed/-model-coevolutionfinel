@@ -27,3 +27,5 @@ public class AddEClassMutation implements MutationOperator {
                 pkg.getName(), null, name, "Added EClass " + name);
     }
 }
+
+

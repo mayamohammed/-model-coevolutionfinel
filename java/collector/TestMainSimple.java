@@ -8,7 +8,8 @@ public class TestMainSimple {
         GitRepositoryManager mgr = new GitRepositoryManager();
         mgr.scanAllRepos("../../data");
         mgr.close();
-        System.out.println("âœ… TEST TERMINÃ‰ ! Total Ecore: " + mgr.getTotalEcoreFiles());
+        System.out.println("Ã¢Å“â€¦ TEST TERMINÃƒâ€° ! Total Ecore: " + mgr.getTotalEcoreFiles());
     }
 }
+
 

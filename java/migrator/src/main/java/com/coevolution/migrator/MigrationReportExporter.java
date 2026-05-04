@@ -145,3 +145,4 @@ public class MigrationReportExporter {
 
     public String getReportsDir() { return reportsDir; }
 }
+

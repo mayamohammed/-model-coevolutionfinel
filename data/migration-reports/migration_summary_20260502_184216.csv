@@ -1,0 +1,2 @@
+index,source,label,atl_file,confidence,success,duration_ms,lines_in,lines_out
+0,hospital_complex_v1.ecore,MIXED,hospital_complex_20260502.atl,0.0000,true,48,45,56

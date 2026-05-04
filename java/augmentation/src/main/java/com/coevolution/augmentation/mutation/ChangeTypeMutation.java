@@ -38,3 +38,5 @@ public class ChangeTypeMutation implements MutationOperator {
         return MutationResult.failure("No attribute to change");
     }
 }
+
+
